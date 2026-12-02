@@ -1,10 +1,11 @@
 <?php
+
 namespace App\Entity\Enum\Type;
 
 enum NotificationType: string
 {
     case BOOKING_CONFIRMED = 'Booking confirmed';
-    CASE BOOKING_CANCELLED = 'Booking cancelled';
+    case BOOKING_CANCELLED = 'Booking cancelled';
     case PAYMENT_CONFIRMED = 'Payment confirmed';
     case TRIP_UPDATED = 'Trip updated';
     case TRIP_CANCELLED = 'Trip cancelled';
