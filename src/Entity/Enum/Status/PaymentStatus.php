@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Entity\Enum\Status;
 
 enum PaymentStatus: string
