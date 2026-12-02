@@ -1,0 +1,16 @@
+name: Préparer l'application PHP
+author: habibah
+description: PHP 8.4, extensions requises et dépendances Composer
+runs:
+  using: composite
+  steps:
+    - name: Installer PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.4'
+        extensions: ctype, iconv, intl, mbstring, pdo_mysql, bcmath, openssl
+        tools: composer:v2
+        coverage: none
+
+    - name: Installer les dépendances Composer
+      uses: ramsey/composer-install@v3
