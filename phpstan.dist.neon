@@ -1,0 +1,11 @@
+includes:
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+
+parameters:
+    level: 7
+    treatPhpDocTypesAsCertain: false
+    excludePaths:
+        - tests/bootstrap.php
+        - src/Kernel.php
+    paths:
+        - src/

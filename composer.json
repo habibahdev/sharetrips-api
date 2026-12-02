@@ -1,4 +1,6 @@
 {
+    "name": "habibahdev/sharetrips-api",
+    "description": "ShareTrips API",
     "type": "project",
     "license": "proprietary",
     "minimum-stability": "stable",
@@ -83,6 +85,9 @@
         }
     },
     "require-dev": {
+        "phpstan/phpstan": "^2.3",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "squizlabs/php_codesniffer": "^4.0",
         "symfony/maker-bundle": "^1.68"
     }
 }
