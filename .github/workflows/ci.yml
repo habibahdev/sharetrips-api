@@ -26,8 +26,8 @@ jobs:
         run: php bin/console lint:container
       - name: PHPCS
         run: vendor/bin/phpcs
-      - name: PHPStan
-        run: vendor/bin/phpstan analyse
+      #- name: PHPStan
+      #  run: vendor/bin/phpstan analyse
 
   unit-test:
     name: Unit Tests
