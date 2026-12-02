@@ -1,10 +1,22 @@
-
+.idea
+.vscode
 ###> symfony/framework-bundle ###
 /.env.local
 /.env.local.php
 /.env.*.local
+.env
+AGENTS.md
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+
+###> phpstan/phpstan ###
+phpstan.neon
+###< phpstan/phpstan ###
+
+###> squizlabs/php_codesniffer ###
+/.phpcs-cache
+/phpcs.xml
+###< squizlabs/php_codesniffer ###
