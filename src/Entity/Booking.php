@@ -80,6 +80,7 @@ class Booking
     public function setSeatsBooked(int $seatsBooked): static
     {
         $this->seatsBooked = $seatsBooked;
+        $this->computeTotalPrice();
 
         return $this;
     }
@@ -92,6 +93,7 @@ class Booking
     public function setPricePerSeat(string $pricePerSeat): static
     {
         $this->pricePerSeat = $pricePerSeat;
+        $this->computeTotalPrice();
 
         return $this;
     }
@@ -177,5 +179,12 @@ class Booking
         $this->review = $review;
 
         return $this;
+    }
+
+    private function computeTotalPrice(): void
+    {
+        if (null !== $this->pricePerSeat && null !== $this->seatsBooked) {
+            $this->totalPrice = bcmul($this->pricePerSeat, (string) $this->seatsBooked, 2);
+        }
     }
 }

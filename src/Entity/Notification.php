@@ -96,7 +96,9 @@ class Notification
 
     public function setIsRead(bool $isRead): static
     {
-        $this->isRead = $isRead;
+        if ($isRead && !$this->isRead) {
+            $this->markAsRead();
+        }
 
         return $this;
     }
@@ -158,6 +160,13 @@ class Notification
     {
         $this->type = $type;
 
+        return $this;
+    }
+
+    public function markAsRead(): static
+    {
+        $this->isRead = true;
+        $this->readAt = new \DateTimeImmutable();
         return $this;
     }
 }

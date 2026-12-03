@@ -240,4 +240,15 @@ class Trip
 
         return $this;
     }
+
+    public function getSeatsBooked(): ?int
+    {
+        $taken = 0;
+        foreach ($this->bookings as $booking) {
+            if (\in_array($booking->getStatus(), [BookingStatus::CONFIRMED, BookingStatus::COMPLETED], true)) {
+                $taken += (int) $booking->getSeatsBooked();
+            }
+        }
+        return $taken;
+    }
 }
