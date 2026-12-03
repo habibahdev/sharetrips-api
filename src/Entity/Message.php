@@ -22,7 +22,7 @@ class Message
     private ?string $content = null;
 
     #[ORM\Column]
-    private ?bool $isRead = null;
+    private ?bool $isRead = false;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $readAt = null;
@@ -135,10 +135,10 @@ class Message
 
     public function isRecipient(User $user): bool
     {
-        if (null === $this->conversation || $this->sender?->getId() !== $user->getId()) {
+        if (null === $this->conversation || null === $this->sender) {
             return false;
         }
-        return $this->conversation->hasParticipant($user);
+        return $this->conversation->hasParticipant($user) && $this->sender->getId() !== $user->getId();
     }
 
     public function markAsRead(): static

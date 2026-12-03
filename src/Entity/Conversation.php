@@ -113,7 +113,8 @@ class Conversation
 
     public function hasParticipant(User $user): bool
     {
-        return \in_array($user->getId(), [$this->driver?->getId(), $this->passenger?->getId()], true);
+        $id = $user->getId();
+        return null !== $id && \in_array($id, [$this->driver?->getId(), $this->passenger?->getId()], true);
     }
 
     /**

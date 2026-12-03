@@ -26,7 +26,7 @@ class Notification
     private ?string $message = null;
 
     #[ORM\Column]
-    private ?bool $isRead = null;
+    private ?bool $isRead = false;
 
     #[ORM\Column(length: 50, nullable: true)]
     private ?string $relatedEntityType = null;
