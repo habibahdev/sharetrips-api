@@ -2,12 +2,18 @@
 
 namespace App\Entity;
 
+use App\Entity\Enum\Type\VehicleType;
+use App\Entity\Trait\TimeTrait;
 use App\Repository\VehicleRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
 class Vehicle
 {
+    use TimeTrait;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -34,6 +40,20 @@ class Vehicle
 
     #[ORM\Column]
     private ?int $seats = null;
+
+    #[ORM\Column(enumType: VehicleType::class)]
+    private ?VehicleType $type = null;
+
+    /**
+     * @var Collection<int, Trip>
+     */
+    #[ORM\OneToMany(targetEntity: Trip::class, mappedBy: 'vehicle')]
+    private Collection $trips;
+
+    public function __construct()
+    {
+        $this->trips = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -120,6 +140,48 @@ class Vehicle
     public function setSeats(int $seats): static
     {
         $this->seats = $seats;
+
+        return $this;
+    }
+
+    public function getType(): ?VehicleType
+    {
+        return $this->type;
+    }
+
+    public function setType(VehicleType $type): static
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Trip>
+     */
+    public function getTrips(): Collection
+    {
+        return $this->trips;
+    }
+
+    public function addTrip(Trip $trip): static
+    {
+        if (!$this->trips->contains($trip)) {
+            $this->trips->add($trip);
+            $trip->setVehicle($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTrip(Trip $trip): static
+    {
+        if ($this->trips->removeElement($trip)) {
+            // set the owning side to null (unless already changed)
+            if ($trip->getVehicle() === $this) {
+                $trip->setVehicle(null);
+            }
+        }
 
         return $this;
     }
