@@ -111,6 +111,11 @@ class Conversation
         return $this;
     }
 
+    public function hasParticipant(User $user): bool
+    {
+        return \in_array($user->getId(), [$this->driver?->getId(), $this->passenger?->getId()], true);
+    }
+
     /**
      * @return Collection<int, Message>
      */

@@ -78,7 +78,9 @@ class Message
 
     public function setIsRead(bool $isRead): static
     {
-        $this->isRead = $isRead;
+        if ($isRead && !$this->isRead()) {
+            $this->markAsRead();
+        }
 
         return $this;
     }
@@ -127,6 +129,22 @@ class Message
     public function setConversation(?Conversation $conversation): static
     {
         $this->conversation = $conversation;
+
+        return $this;
+    }
+
+    public function isRecipient(User $user): bool
+    {
+        if (null === $this->conversation || $this->sender?->getId() !== $user->getId()) {
+            return false;
+        }
+        return $this->conversation->hasParticipant($user);
+    }
+
+    public function markAsRead(): static
+    {
+        $this->isRead = true;
+        $this->readAt = new \DateTimeImmutable();
 
         return $this;
     }
