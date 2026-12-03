@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Enum\Status\UserStatus;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -48,7 +49,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $plainPassword = null;
 
     #[ORM\Column]
-    private ?bool $isVerified = null;
+    private ?bool $isVerified = false;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
@@ -77,11 +78,24 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\OneToMany(targetEntity: Notification::class, mappedBy: 'recipient')]
     private Collection $notifications;
 
+    /**
+     * @var Collection<int, Trip>
+     */
+    #[ORM\OneToMany(targetEntity: Trip::class, mappedBy: 'driver')]
+    private Collection $trips;
+
+    #[ORM\Column(enumType: UserStatus::class)]
+    private ?UserStatus $status = null;
+
     public function __construct()
     {
         $this->bookings = new ArrayCollection();
         $this->vehicles = new ArrayCollection();
         $this->notifications = new ArrayCollection();
+        $this->trips = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable();
+        $this->status = UserStatus::ACTIVE;
+        $this->isVerified = false;
     }
 
     public function getId(): ?int
@@ -343,6 +357,48 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
                 $notification->setRecipient(null);
             }
         }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Trip>
+     */
+    public function getTrips(): Collection
+    {
+        return $this->trips;
+    }
+
+    public function addTrip(Trip $trip): static
+    {
+        if (!$this->trips->contains($trip)) {
+            $this->trips->add($trip);
+            $trip->setDriver($this);
+        }
+
+        return $this;
+    }
+
+    public function removeTrip(Trip $trip): static
+    {
+        if ($this->trips->removeElement($trip)) {
+            // set the owning side to null (unless already changed)
+            if ($trip->getDriver() === $this) {
+                $trip->setDriver(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getStatus(): ?UserStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(UserStatus $status): static
+    {
+        $this->status = $status;
 
         return $this;
     }
