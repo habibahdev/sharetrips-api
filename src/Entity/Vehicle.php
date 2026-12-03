@@ -36,7 +36,7 @@ class Vehicle
     private ?string $color = null;
 
     #[ORM\Column]
-    private ?bool $isActive = null;
+    private ?bool $isActive = true;
 
     #[ORM\Column]
     private ?int $seats = null;

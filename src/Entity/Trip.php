@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use App\Entity\Enum\Status\BookingStatus;
 use App\Entity\Enum\Status\TripStatus;
 use App\Entity\Trait\TimeTrait;
 use App\Repository\TripRepository;
@@ -250,5 +251,10 @@ class Trip
             }
         }
         return $taken;
+    }
+
+    public function getSeatsAvailable(): ?int
+    {
+        return max(0, (int) $this->seatsOffered - $this->getSeatsBooked());
     }
 }
