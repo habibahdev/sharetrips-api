@@ -197,8 +197,12 @@ class Booking
 
     private function computeTotalPrice(): void
     {
-        if (null !== $this->pricePerSeat && null !== $this->seatsBooked) {
-            $this->totalPrice = bcmul($this->pricePerSeat, (string) $this->seatsBooked, 2);
+        if (null === $this->pricePerSeat || null === $this->seatsBooked) {
+            return;
         }
+        /** @var numeric-string $pricePerSeat */
+        $pricePerSeat = $this->pricePerSeat;
+
+        $this->totalPrice = bcmul($pricePerSeat, (string) $this->seatsBooked, 2);
     }
 }
