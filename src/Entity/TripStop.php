@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\TripStopRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TripStopRepository::class)]
 class TripStop
@@ -11,15 +13,21 @@ class TripStop
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['stop:read'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
+    #[Groups(['trip:read', 'trip:create', 'stop:read', 'stop:write'])]
     private ?string $address = null;
 
     #[ORM\Column]
+    #[Assert\PositiveOrZero]
+    #[Groups(['trip:read', 'trip:create', 'stop:read', 'stop:write'])]
     private ?int $position = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['trip:read', 'trip:create', 'stop:read', 'stop:write'])]
     private ?\DateTimeImmutable $estimatedArrivalAt = null;
 
     #[ORM\Column]

@@ -8,8 +8,13 @@ use App\Repository\VehicleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
+#[ORM\HasLifecycleCallbacks]
+#[UniqueEntity(fields: ['licensePlate'], message: 'Cette plaque est déjà enregistrée.')]
 class Vehicle
 {
     use TimeTrait;
@@ -17,31 +22,44 @@ class Vehicle
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['vehicle:read', 'vehicle:public'])]
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'vehicles')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['vehicle:read'])]
     private ?User $owner = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank]
+    #[Groups(['vehicle:read', 'vehicle:public', 'vehicle:write'])]
     private ?string $brand = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\NotBlank]
+    #[Groups(['vehicle:read', 'vehicle:public', 'vehicle:write'])]
     private ?string $model = null;
 
-    #[ORM\Column(length: 20)]
+    #[ORM\Column(length: 20, unique: true)]
+    #[Assert\NotBlank]
+    #[Groups(['vehicle:read', 'vehicle:write'])]
     private ?string $licensePlate = null;
 
     #[ORM\Column(length: 20, nullable: true)]
+    #[Groups(['vehicle:read', 'vehicle:public', 'vehicle:write'])]
     private ?string $color = null;
 
     #[ORM\Column]
+    #[Groups(['vehicle:read', 'vehicle:write'])]
     private ?bool $isActive = true;
 
     #[ORM\Column]
+    #[Assert\Range(min: 1, max: 8)]
+    #[Groups(['vehicle:read', 'vehicle:public', 'vehicle:write'])]
     private ?int $seats = null;
 
     #[ORM\Column(enumType: VehicleType::class)]
+    #[Groups(['vehicle:read', 'vehicle:public', 'vehicle:write'])]
     private ?VehicleType $type = null;
 
     /**
