@@ -8,8 +8,11 @@ use App\Entity\Trait\TimeTrait;
 use App\Repository\PaymentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
+#[ORM\HasLifecycleCallbacks]
 class Payment
 {
     use TimeTrait;
@@ -17,31 +20,44 @@ class Payment
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['payment:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\Positive]
+    #[Groups(['payment:read'])]
     private ?string $amount = null;
 
     #[ORM\Column(length: 3)]
+    #[Assert\Currency]
+    #[Groups(['payment:read'])]
     private ?string $currency = null;
 
-    #[ORM\Column(length: 255, nullable: true)]
+    #[ORM\Column(length: 255, unique:true, nullable: true)]
     private ?string $providerTransactionId = null;
 
     #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    #[Groups(['payment:read'])]
     private ?User $confirmedBy = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['payment:read'])]
     private ?\DateTimeImmutable $paidAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'payments')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull]
+    #[Groups(['payment:read', 'payment:create'])]
     private ?Booking $booking = null;
 
     #[ORM\Column(enumType: PaymentMethod::class)]
+    #[Assert\NotNull]
+    #[Groups(['payment:read', 'payment:create'])]
     private ?PaymentMethod $method = null;
 
     #[ORM\Column(enumType: PaymentStatus::class)]
+    #[Groups(['payment:read', 'payment:update'])]
     private ?PaymentStatus $status = null;
 
     public function __construct()
