@@ -13,6 +13,41 @@ use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Compte utilisateur : identité de connexion (jwt) et profil de l'application.
+ * Un même compte peut être conducteur (possède des véhicules et publie des trajets) et passager (réserve) :
+ * il n'existe pas deux types de comptes.
+ *
+ *  API (`/api/users`) :
+ *
+ *  | Opération | Qui |
+ *  |---------------------------|-----------------------------------------------------------|
+ *  | POST /api/users | tout le monde (inscription) |
+ *  | GET /api/users | admin |
+ *  | GET /api/users/{id} | le titulaire du compte ou un admin |
+ *  | PATCH /api/users/{id} | le titulaire du compte ou un admin |
+ *  | DELETE /api/users/{id} | admin |
+ *  | GET /api/users/{id}/reviews | tout utilisateur connecté (opération déclarée dans Review) |
+ *
+ * Groupes de sérialisation :
+ * - `user:read` : profil complet renvoyé au titulaire ou à un admin
+ * - `user:public` : champs visibles de n'importe quel utilisateur connecté quand le compte est embarqué dans une autre
+ * ressource (conducteur d'un trajet, auteur d'un avis...) : identifiant, nom, prénom, note moyenne
+ * - `user:write` : seuls champs modifiables par le client (prénom, nom, téléphone, mot de passe)
+ *
+ * Sécurité : `roles`, `status`, `isVerified`, `password` et les notes appartiennent à aucun groupe d'écriture. Un
+ * client ne peut donc pas s'attribuer un rôle ou un statut en les ajoutant à sa requête.
+ * L'email, le téléphone et le statut ne sont renvoyés qu'au titulaire et aux admins
+ *
+ * Mot de passe : le client envoie `plainPassword` (jamais stocké)
+ * UserPasswordHasher le transforme en `password` avant l'enregistrement
+ *
+ * Authentification : l'entité implémente les interfaces de sécurité de Symfony ; l'identifiant de connexion et l'email.
+ * Le statut du compte est contrôlé par UserChecker à chaque authentification
+ *
+ * Suppression : `DELETE` échoue dès que le compte possède des véhicules, trajets, réservations. Pour retirer le compte,
+ * il faut passer par son statut (`deleted`, `deletion_pending`) qui n'est pas encore modifiable via l'API.
+ */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]

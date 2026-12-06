@@ -8,6 +8,34 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
+/**
+ * Notification destinée à un utilisateur, générée par le système à la suite d'un événement métier
+ *
+ * Les notifications ne sont jamais créées par l'API : il n'y a pas de POST (une tentative renvoie 405). Elles sont
+ * produites par NotificationService, appelée par les processors (réservation, annulation, modification de trajet,
+ * paiement, message, avis). L'utilisateur ne fait que les consulter, les marquer comme lues et les supprimer
+ *
+ * API (`/api/notifications`) :
+ *
+ *  | Opération | Qui |
+ *  |---------------------------------|------------------------------------------------------------------|
+ *  | GET /api/notifications | chacun ne voit QUE les siennes, y compris un admin |
+ *  | GET /api/notifications/{id} | le destinataire |
+ *  | PATCH /api/notifications/{id} | le destinataire : `{"isRead": true}` |
+ *  | DELETE /api/notifications/{id} | le destinataire |
+ *
+ * Filtres : `isRead` (`?isRead=false` pour les non lues ; `totalItems` sert de compteur) et `type`
+ *
+ * Tri : de la plus récente à la plus ancienne
+ *
+ * Index (recipient_id, is_read)` : accélère "mes notifications non lues"
+ *
+ * Lien avec l'objet concerné : `relatedEntityType` et `relatedEntityId` désignent l'objet à ouvrir (une réservation,
+ * un trajet...) sans clé étrangère : c'est un lien "polymorphe" volontairement souple
+ *
+ * Le destinataire n'est pas exposé : il est implicite (c'est l'utilisateur connecté). La relation est unidirectionnelle
+ * `User` n'a pas de collection de notifications, car elle pourrait devenir très grande ; on les lit par requête paginée
+ */
 #[ORM\Entity(repositoryClass: NotificationRepository::class)]
 #[ORM\Index(columns: ['recipient_id', 'is_read'])]
 class Notification
@@ -104,6 +132,12 @@ class Notification
         return $this->isRead;
     }
 
+    /**
+     * Setter utilisé par la désérialisation d'un `PATCH {"isRead":true}`
+     * - true sur une notification non lue : le marque comme lue (`readAt` est alors renseigné)
+     * - true sur une notification déjà lue : sans effet, la date de première lecture est conservée
+     * - false : ignoré, une notification lue ne redevient pas non lue
+     */
     public function setIsRead(bool $isRead): static
     {
         if ($isRead && !$this->isRead) {
@@ -173,6 +207,10 @@ class Notification
         return $this;
     }
 
+    /**
+     * Marque la notification comme lues et enregistre l'instant de lecture
+     * Garde `isRead` et `readAt` cohérents : on ne modifie jamais l'un sans l'autre
+     */
     public function markAsRead(): static
     {
         $this->isRead = true;

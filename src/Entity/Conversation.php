@@ -9,6 +9,34 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Fil de discussion entre le conducteur d'un trajet et un passager, à propos de ce trajet.
+ *
+ * Une conversation relie exactement deux personnes : le conducteur (`driver`) et un passager (`passenger`). Le passager
+ * n'a pas besoin d'avoir réservé : il peut poser ses questions avant. Il y en a au plus une par couple (trajet,
+ * passager)
+ *
+ * API (`/api/conversations`) :
+ *
+ *  | Opération | Qui |
+ *  |--------------------------------|------------------------------------------------------------------------|
+ *  | GET /api/conversations | chacun ne voit que celles où il participe (même un admin) |
+ *  | GET /api/conversations/{id} | les deux participants |
+ *  | POST /api/conversations | un passager, sur un trajet qu'il ne conduit pas et non annulé |
+ *
+ * Les messages se lisent et s'écrivent via `/api/messages` ou `/api/conversations/{id}/messages` @see Message
+ * Il n'y a ni modification ni supression de conversation
+ *
+ * Règles : ConversationProcessor (le client n'envoie que le trajet ; passager et conducteur sont déduits) et
+ * ConversationVisibilityExtension (restriction de la liste aux participants)
+ *
+ * Unicité : contrainte `(trip_id, passenger_id)` en base, doublée d'un contrôle dans le processor. Le conducteur
+ * (`driver`) est un doublon volontaire de `trip.driver`, conservé pour simplifier les requêtes de visibilité ; il doit
+ * toujours lui être égal (garanti par le processor)
+ *
+ * Tri : la liste est triée par `lastMessageAt` décroissant, c'est-à-dire de la conservation la plus récemment active à
+ * la moins récente
+ */
 #[ORM\Entity(repositoryClass: ConversationRepository::class)]
 #[ORM\UniqueConstraint(columns: ['trip_id', 'passenger_id'])]
 class Conversation
@@ -122,6 +150,13 @@ class Conversation
         return $this;
     }
 
+    /**
+     * Indique si l'utilisateur est l'un des deux participants (conducteur ou passager)
+     *
+     * Utilisée par l'expression de sécurité `object.hasParticipant(user)` et par MessageProcessor
+     * Un utilisateur sans identifiant (pas encore enregistré) n'est jamais considéré comme participant : sans cette
+     * garde, deux comptes non enregistrés (identifiants `null`) seraient jugés égaux
+     */
     public function hasParticipant(User $user): bool
     {
         $id = $user->getId();

@@ -7,6 +7,33 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Arrêt intermédiaire d'un trajet, ordonné par sa position.
+ * C'est une sous-ressource de `Trip` : elle n'a pas d'URL propre mais vit sous `/api/trips/{tripId}/stops`
+ *
+ * API :
+ *
+ * | Opération | Qui |
+ *  |------------------------------------------|-------------------------------------------------------|
+ *  | GET /api/trips/{tripId}/stops | tout utilisateur connecté |
+ *  | GET /api/trips/{tripId}/stops/{id} | tout utilisateur connecté |
+ *  | POST /api/trips/{tripId}/stops | le conducteur du trajet ou un admin |
+ *  | PATCH /api/trips/{tripId}/stops/{id} | le conducteur du trajet ou un admin |
+ *  | DELETE /api/trips/{tripId}/stops/{id} | le conducteur du trajet ou un admin |
+ *
+ * Les règles (trajet encore modifiable, 10 arrêts maximum, heure d'arrivée dans le créneau du trajet, notification
+ * des passagers) sont dans TripStopProcessor. Pour PATCH et DELETE, l'expression `security` utilise `object.getTrip()`;
+ * pour POST, le contrôle du conducteur est fait par le processor, car l'arrêt n'est pas encore rattaché à son trajet au
+ * moment où la sécurité est évaluée
+ *
+ * Positions : elles ne sont pas uniques (aucune contrainte en base). Cela permet d'échanger deux arrêts en deux
+ * requêtes successives ; à égalité, `Trip::$stops` départage par identifiant.
+ *
+ * Groupes de sérialisation :
+ * - `trip:read` / `trip:create` : quand l'arrêt est embarqué dans un trajet (lecture du trajet, création du trajet avec
+ * des arrêts)
+ * - `stop:read` / `stop:write` : quand on s'adresse directement à l'arrêt via `/api/trips/{id}/stops`
+ */
 #[ORM\Entity(repositoryClass: TripStopRepository::class)]
 class TripStop
 {

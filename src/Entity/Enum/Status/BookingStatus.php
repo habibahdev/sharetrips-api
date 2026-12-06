@@ -2,13 +2,27 @@
 
 namespace App\Entity\Enum\Status;
 
+/**
+ * Statut d'une réservation.
+ *
+ * Seules les réservations `confirmed` et `completed` occupent des places du trajet
+ * `cancelled`, `completed` et `no_show` sont des états finaux
+ */
 enum BookingStatus: string
 {
-    case CONFIRMED = 'Confirmed';
-    case CANCELLED = 'Cancelled';
-    case COMPLETED = 'Completed';
-    case NO_SHOW = 'No show';
+    /** Réservation active : le passager a ses places. État initial */
+    case CONFIRMED = 'confirmed';
 
+    /** Réservation annulée : les places sont libérées */
+    case CANCELLED = 'cancelled';
+
+    /** Trajet effectué : la réservation peut être payée et donner lieu à des avis */
+    case COMPLETED = 'completed';
+
+    /** Le passager ne s'est pas présenté : les places sont libérées, aucun avis n'est possible */
+    case NO_SHOW = 'no_show';
+
+    /** Libellé destiné à l'affichage */
     public function name(): string
     {
         return match ($this) {
