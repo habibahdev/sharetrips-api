@@ -12,6 +12,34 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Véhicule d'un utilisateur, utilisable pour publier des trajets.
+ *
+ * API (`/api/vehicles`) :
+ *
+ *  | Opération | Qui |
+ *  |-----------------------------|--------------------------------------------------------|
+ *  | GET /api/vehicles | chacun ne voit que SES véhicules ; un admin voit tout |
+ *  | POST /api/vehicles | tout utilisateur connecté (il en devient le propriétaire) |
+ *  | GET /api/vehicles/{id} | le propriétaire ou un admin |
+ *  | PATCH /api/vehicles/{id} | le propriétaire ou un admin |
+ *
+ * Il n'y a pas de DELETE : un véhicule peut être lié à des trajets. On le désactive avec `PATCH {"isActive:false}`, ce
+ * qui l'empêche d'être utilisé pour de nouveaux trajets.
+ *
+ * Règles:
+ * - le propriétaire est fixé par VehicleOwnerProcessor, jamais par le client
+ * - la restriction aux véhicules de l'utilisateur dans la collection est fait par VehicleOwnerExtension
+ * - la plaque d'immatriculation est unique
+ * - un trajet ne peut proposer plus de places que `$seats` (contrôlé par TripProcessor)
+ *
+ * Groupes de sérialisation :
+ * - `vehicle:read` / `vehicle:write` : lecture et écriture par le propriétaire
+ * - `vehicle:public` : champs visibles de tous quand le véhicule est embarqué dans un trajet. La plaque
+ * d'immatriculation et le propriétaire n'en font volontairement pas partie
+ *
+ * Les dates `createdAt` / `updatedAt` sont gérées par TimeTrait
+ */
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity(fields: ['licensePlate'], message: 'Cette plaque est déjà enregistrée.')]

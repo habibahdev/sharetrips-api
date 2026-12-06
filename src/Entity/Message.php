@@ -8,6 +8,31 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Message échangé dans une conversation entre le conducteur et un passager
+ *
+ * API :
+ *
+ *  | Opération | Qui |
+ *  |-----------------------------------------|---------------------------------------------------------------|
+ *  | GET /api/messages | les messages des conversations où l'on participe (même admin) |
+ *  | GET /api/conversations/{id}/messages | idem, pour une conversation |
+ *  | GET /api/messages/{id} | un participant ; 404 si le message est supprimé |
+ *  | POST /api/messages | un participant de la conversation |
+ *  | PATCH /api/messages/{id} | le DESTINATAIRE, pour passer `isRead` à `true` |
+ *  | DELETE /api/messages/{id} | l'EXPÉDITEUR (suppression logique) |
+ *
+ * Règles : MessageProcessor (expéditeur déduit, droits d'écriture, date de dernier message, notification),
+ * MessageSoftDeleteProcessor (suppression logique) et MessageVisibilityExtension (participants seulement, messages
+ * supprimès masqués). Le contenu n'est pas modifiable après l'envoi
+ *
+ * Suppression logique : `DELETE` ne supprime pas la ligne, il renseigne `deletedAt`. Le message disparaît alors des
+ * listes et renvoie 404, mais reste en base (modération, litiges)
+ *
+ * Tri : du plus récent au plus ancien ; le client peut inverser l'ordre pour l'affichage.
+ *
+ * Index `(conversation_id, created_at)` ; charge efficacement les messagesd'une conversation
+ */
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
 #[ORM\Index(columns: ['conversation_id', 'created_at'])]
 class Message
@@ -89,6 +114,12 @@ class Message
         return $this->isRead;
     }
 
+    /**
+     * Setter utilisé par la désérialisation d'un `PATCH {"isRead":true}`
+     * - true sur un message non lu : le marque comme lu (`readAt` est alors renseigné)
+     * - true sur un message déjà lu : sans effet, la date de première lecture est conservée
+     * - false : ignoré, un message lu ne redevient pas non lu
+     */
     public function setIsRead(bool $isRead): static
     {
         if ($isRead && !$this->isRead()) {
@@ -146,6 +177,13 @@ class Message
         return $this;
     }
 
+    /**
+     * Indique si l'utilisateur est le destinataire du message : l'autre participant de la conversation, pas
+     * l'expéditeur.
+     *
+     * Utilisée par l'expression de sécurité `object.isRecipient(user)` de l'opération PATCH : seul le destinataire
+     * peut marquer un message comme lu
+     */
     public function isRecipient(User $user): bool
     {
         if (null === $this->conversation || null === $this->sender) {
@@ -154,6 +192,10 @@ class Message
         return $this->conversation->hasParticipant($user) && $this->sender->getId() !== $user->getId();
     }
 
+    /**
+     * Marque le message comme lu et enregistre l'instant de lecture.
+     * Garde `isRead` et `readAt` cohérents : on ne modifie jamais l'un sans l'autre
+     */
     public function markAsRead(): static
     {
         $this->isRead = true;

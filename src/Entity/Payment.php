@@ -11,6 +11,36 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Paiement d'une réservation, en espèce ou en carte.
+ *
+ * API (`/api/payments`) :
+ *
+ *  | Opération | Qui |
+ *  |----------------------------|---------------------------------------------------------------------------|
+ *  | GET /api/payments | un passager voit les siens, un conducteur ceux de ses trajets, un admin tout |
+ *  | GET /api/payments/{id} | le passager, le conducteur du trajet ou un admin |
+ *  | POST /api/payments | le passager de la réservation |
+ *  | PATCH /api/payments/{id} | selon la transition (voir ci-dessous) ; seul `status` est modifiable |
+ *
+ * Il n'y a pas de DELETE
+ *
+ * Règles @see PaymentProcessor : à la création, le client ne fournit que la réservation et le mode
+ * de paiement ; le montant est celui de la réservation, la devise `EUR` et le statut `pending`. Un seul paiement actif
+ * (`pending` ou `succeeded`) par réservation
+ *
+ * Traitement de statut :
+ *  - `pending` → `cancelled` : le passager (ou un admin)
+ *  - `pending` → `succeeded` / `failed` : le conducteur pour un paiement `cash`, un admin pour tout
+ *  - `succeeded` → `refunded` : un admin
+ *
+ * Paiement par carte : aucun prestataire n'est branché ; un admin joue provisoirement le rôle du futur webhook
+ * `providerTransactionId` est prévu pour stocker la référence de l'opération chez ce prestataire
+ *
+ * Visibilité de la liste : PaymentVisibilityExtension (passager ou conducteur de la réservation concernée)
+ *
+ * Les dates `createdAt` / `updatedAt` sont gérées par TimeTrait
+ */
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 class Payment

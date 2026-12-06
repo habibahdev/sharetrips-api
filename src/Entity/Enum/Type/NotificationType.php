@@ -2,16 +2,34 @@
 
 namespace App\Entity\Enum\Type;
 
+/**
+ * Nature d'une notification : l'événement métier qui l'a déclenchée
+ * Les notifications sont créées par le service correspondant.
+ */
 enum NotificationType: string
 {
-    case BOOKING_CONFIRMED = 'Booking confirmed';
-    case BOOKING_CANCELLED = 'Booking cancelled';
-    case PAYMENT_CONFIRMED = 'Payment confirmed';
-    case TRIP_UPDATED = 'Trip updated';
-    case TRIP_CANCELLED = 'Trip cancelled';
-    case NEW_MESSAGE = 'New message';
-    case NEW_REVIEW = 'New review';
+    /** `booking_confirmed` : à la création d'une réservation, au passager et au conducteur */
+    case BOOKING_CONFIRMED = 'booking_confirmed';
 
+    /** `booking_cancelled` : au conducteur, quand un passager annule sa réservation */
+    case BOOKING_CANCELLED = 'booking_cancelled';
+
+    /** `payment_confirmed` : au passager et au conducteur, sauf à la personne qui vient de confirmer */
+    case PAYMENT_CONFIRMED = 'payment_confirmed';
+
+    /** `trip_updated` : aux passagers confirmés quand le trajet ou ses arrêts changent */
+    case TRIP_UPDATED = 'trip_updated';
+
+    /** `trip_cancelled` : aux passagers dont la réservation vient d'être annulée avec le trajet */
+    case TRIP_CANCELLED = 'trip_cancelled';
+
+    /** `new_message` : à l'autre participant d'une conversation (une seule notification non lue par conversation). */
+    case NEW_MESSAGE = 'new_message';
+
+    /** `new_review` : à l'utilisateur qui vient de recevoir un avis. */
+    case NEW_REVIEW = 'new_review';
+
+    /** Libellé destiné à l'affichage */
     public function name(): string
     {
         return match ($this) {

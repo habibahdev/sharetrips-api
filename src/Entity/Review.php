@@ -9,6 +9,35 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Avis (note de 1 à 5 et commentaire) laissé par l'un des deux protagonistes d'une réservation terminée sur l'autre :
+ * le passager note le conducteur
+ *
+ * API :
+ *
+ *  | Opération | Qui |
+ *  |-----------------------------------|--------------------------------------------------------------------|
+ *  | GET /api/reviews | tout utilisateur connecté (les avis sont publics) |
+ *  | GET /api/reviews/{id} | tout utilisateur connecté |
+ *  | GET /api/users/{userId}/reviews | tout utilisateur connecté : les avis reçus par cet utilisateur |
+ *  | POST /api/reviews | le passager ou le conducteur d'une réservation `completed` |
+ *  | PATCH /api/reviews/{id} | l'auteur de l'avis (ou un admin) : note et commentaire |
+ *
+ * Il n'y a pas de DELETE (la modération par un admin pourra venir plus tard)
+ *
+ * Règles (ReviewProcessor) :
+ * - la réservation doit être `completed`
+ * - l'auteur est l'utilisateur connecté et le destinataire (`reviewedUser`) est déduit : c'est l'autre personne de la
+ * réservation. Le client ne les fournit pas (ils n'appartiennent pas aux groupes d'écriture)
+ * - un seul avis par auteur et par réservation : contrainte d'unicité `(booking_id, author_id)` en base, doublée d'un
+ * contrôle dans le processor pour renvoyer une erreur 422 claire
+ * - la note moyenne du destinataire (`User::$ratingAverage`) est recalculée à chaque création ou modification
+ *
+ * Index sur `reviewed_user_id` : accélère le calcul de la moyenne et la liste des avis reçus
+ *
+ * Sérialisation en lecture : la réservation est renvoyée en IRI (la réservation elle-même reste protégée), l'auteur et
+ * le destinataire sont embarqués avec leurs champs publics. Les dates viennent de TimeTrait
+ */
 #[ORM\Entity(repositoryClass: ReviewRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\UniqueConstraint(columns: ['booking_id', 'author_id'])]

@@ -13,6 +13,37 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Trajet de covoiturage publié par un conducteur : un départ, une destination, des arrêts éventuels, un prix par place,
+ * un nombre de places, et un statut qui suit son cycle de vie @see TripStatus
+ *
+ * API (`/api/trips`) :
+ *
+ *  | Opération                | Qui                                                              |
+ *  |--------------------------|------------------------------------------------------------------|
+ *  | GET /api/trips           | tout utilisateur connecté, avec les restrictions de visibilité ci-dessous |
+ *  | GET /api/trips/{id}      | tout utilisateur connecté                                        |
+ *  | POST /api/trips          | tout utilisateur connecté (il devient le conducteur)             |
+ *  | PATCH /api/trips/{id}    | le conducteur ou un admin                                        |
+ *
+ * Il n'y a pas de DELETE : un trajet s'annule (`PATCH {"status":"cancelled"}`), ce qui annule aussi les réservations et
+ * prévient les passagers.
+ *
+ * Visibilité : un utilisater non admin ne voit dans la liste que les trajets `published` ou `full`, plus les siens quel
+ * que soit leur statut
+ *
+ * Recherche : `departure` et `destination`, `status`, `departureAt[after|before]`, `pricePerSeat` et `seatsOffered`
+ * (`[gte]`, `[lte]`...), tri par `departureAt` ou `pricePerSeat`
+ * Le tri par défaut est la date de départ croissante
+ *
+ * Éecritures : toutes les règles dépendant de l'utilisateur ou de l'état (conducteur, véhicule, transistions de statut,
+ * places) sont dans TripProcessor. Les groupes `trip:create` (création seule) et `trip:write` (création et
+ * modification)
+ * distinguent ce qui n'est pas modifiable qu'à la création : le véhicule et les arrêts
+ *
+ * Sérialisation en lecture : le conducteur et le véhicule sont embarqués avec leurs seuls champs publics
+ * (`user:public`, `vehicle:public`). Les dates `createdAt` / `updatedAt` sont gérées par TimeTrait
+ */
 #[ORM\Entity(repositoryClass: TripRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Index(columns: ['departure', 'destination', 'departure_at'])]
@@ -274,6 +305,15 @@ class Trip
         return $this;
     }
 
+    /**
+     * Nombre de places déjà prises : sommes des places de réservations `confirmed` et `completed`
+     * (les annulées et les absences libèrent leurs places).
+     *
+     * Calculé à partir de la collection `$bookings` : elle est chargée à la demande, à raison d'une requête par trajet.
+     * Pour un contr$ole de concurrence (réservation), BookingProcessor n'utilise pas cette méthode mais une requête
+     * d'agrégat, qui lit l'état à jour de la base une fois le trajet verrouillé
+     * @return int|null
+     */
     public function getSeatsBooked(): ?int
     {
         $taken = 0;
@@ -285,6 +325,14 @@ class Trip
         return $taken;
     }
 
+    /**
+     * Places encore disponibles : places proposées moins places prises, sans jamais descendre sous zéro.
+     * Champs calculé, exposé en lecture (`trip:read`) mais sans colonne en base ni écriture possible.
+     *
+     * Attention au coût : sur une liste de trajet, cette méthode déclenche le chargement des réservations de chaque
+     * trajet. Si les listes grossissent, on la remplacera pas une sous-requête de comptage
+     * @return int|null
+     */
     #[Groups(['trip:read'])]
     public function getSeatsAvailable(): ?int
     {
