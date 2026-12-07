@@ -13,7 +13,7 @@ final class UserTest extends TestCase
         $user = new User();
         self::assertSame(UserStatus::ACTIVE, $user->getStatus());
         self::assertFalse($user->isVerified());
-        self::assertNull($user->getRatingCount());
+        self::assertSame(0, $user->getRatingCount());
         self::assertNull($user->getRatingAverage());
         self::assertCount(0, $user->getBookings());
         self::assertCount(0, $user->getTrips());

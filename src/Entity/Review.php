@@ -10,28 +10,30 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Avis (note de 1 à 5 et commentaire) laissé par l'un des deux protagonistes d'une réservation terminée sur l'autre :
- * le passager note le conducteur
- *
+ * Avis (note de 1 à 5 et commentaire) laissé par un passager sur le conducteur d'une réservation terminée
+ * Le sens est unique : le passager évalue le conducteur. Le conducteur n'évalue pas ses passagers, car l'intérêt d'une
+ * note est d'informer les futurs passagers sur la fiabilité d'un conducteur. Seuls les conducteurs ont donc une note
+ * moyenne
  * API :
  *
  *  | Opération | Qui |
  *  |-----------------------------------|--------------------------------------------------------------------|
  *  | GET /api/reviews | tout utilisateur connecté (les avis sont publics) |
  *  | GET /api/reviews/{id} | tout utilisateur connecté |
- *  | GET /api/users/{userId}/reviews | tout utilisateur connecté : les avis reçus par cet utilisateur |
- *  | POST /api/reviews | le passager ou le conducteur d'une réservation `completed` |
+ *  | GET /api/users/{userId}/reviews | tout utilisateur connecté : les avis reçus par ce conducteur |
+ *  | POST /api/reviews | le passager d'une réservation `completed` |
  *  | PATCH /api/reviews/{id} | l'auteur de l'avis (ou un admin) : note et commentaire |
  *
  * Il n'y a pas de DELETE (la modération par un admin pourra venir plus tard)
  *
  * Règles (ReviewProcessor) :
- * - la réservation doit être `completed`
- * - l'auteur est l'utilisateur connecté et le destinataire (`reviewedUser`) est déduit : c'est l'autre personne de la
- * réservation. Le client ne les fournit pas (ils n'appartiennent pas aux groupes d'écriture)
- * - un seul avis par auteur et par réservation : contrainte d'unicité `(booking_id, author_id)` en base, doublée d'un
- * contrôle dans le processor pour renvoyer une erreur 422 claire
- * - la note moyenne du destinataire (`User::$ratingAverage`) est recalculée à chaque création ou modification
+ * - seul le passager de la réservation peut déposer un avis (403 pour le conducteur et pour tout autre) ;
+ *  - la réservation doit être `completed` ;
+ *  - l'auteur est l'utilisateur connecté et le destinataire (`reviewedUser`) est le conducteur du trajet, DÉDUIT. Le
+ *    client ne les fournit pas (ils n'appartiennent pas aux groupes d'écriture) ;
+ *  - un seul avis par réservation : la contrainte d'unicité `(booking_id, author_id)` et un contrôle dans le
+ *    processor (qui renvoie un 422 clair) l'imposent. L'auteur étant toujours le passager, elle suffit telle quelle ;
+ *  - la note moyenne du conducteur (`User::$ratingAverage`) est recalculée à chaque création ou modification.
  *
  * Index sur `reviewed_user_id` : accélère le calcul de la moyenne et la liste des avis reçus
  *

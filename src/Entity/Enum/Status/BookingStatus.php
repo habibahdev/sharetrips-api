@@ -16,7 +16,7 @@ enum BookingStatus: string
     /** Réservation annulée : les places sont libérées */
     case CANCELLED = 'cancelled';
 
-    /** Trajet effectué : la réservation peut être payée et donner lieu à des avis */
+    /** Trajet effectué : la réservation peut être payée et le passager peut déposer un avis sur le conducteur */
     case COMPLETED = 'completed';
 
     /** Le passager ne s'est pas présenté : les places sont libérées, aucun avis n'est possible */
