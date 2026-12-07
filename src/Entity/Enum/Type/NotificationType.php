@@ -26,7 +26,7 @@ enum NotificationType: string
     /** `new_message` : à l'autre participant d'une conversation (une seule notification non lue par conversation). */
     case NEW_MESSAGE = 'new_message';
 
-    /** `new_review` : à l'utilisateur qui vient de recevoir un avis. */
+    /** `new_review` : au conducteur qui vient de recevoir un avis. */
     case NEW_REVIEW = 'new_review';
 
     /** Libellé destiné à l'affichage */

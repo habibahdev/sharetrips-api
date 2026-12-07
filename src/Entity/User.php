@@ -90,7 +90,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $phoneNumber = null;
 
-    #[ORM\Column(length: 255)]
     #[Groups(['user:write'])]
     #[Assert\NotBlank(groups: ['user:create'])]
     #[Assert\Length(min: 8, minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères')]
@@ -110,7 +109,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(options: ['default' => 0])]
     #[Groups(['user:read', 'user:public'])]
-    private ?int $ratingCount = null;
+    private ?int $ratingCount = 0;
 
     /**
      * @var Collection<int, Booking>

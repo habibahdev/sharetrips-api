@@ -51,9 +51,6 @@ class NotificationFixtures extends Fixture implements DependentFixtureInterface
         /** @var Review $reviewForAlice */
         $reviewForAlice = $this->getReference('review_for_alice', Review::class);
 
-        /** @var Review $reviewForClaire */
-        $reviewForClaire = $this->getReference('review_for_claire', Review::class);
-
         /** @var Trip $tripCancelled */
         $tripCancelled = $this->getReference('trip_cancelled', Trip::class);
 
@@ -80,17 +77,6 @@ class NotificationFixtures extends Fixture implements DependentFixtureInterface
             'Claire vous a attribué 5/5.',
             'review',
             $reviewForAlice->getId()
-        );
-
-        // Nouvel avis pour Claire
-        $this->createNotification(
-            $manager,
-            $claire,
-            NotificationType::NEW_REVIEW,
-            'Nouvel avis',
-            'Alice vous a attribué 4/5.',
-            'review',
-            $reviewForClaire->getId()
         );
 
         // Paiement confirmé

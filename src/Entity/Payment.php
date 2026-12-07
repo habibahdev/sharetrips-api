@@ -93,6 +93,7 @@ class Payment
     public function __construct()
     {
         $this->status = PaymentStatus::PENDING;
+        $this->currency = 'EUR';
     }
 
     public function getId(): ?int

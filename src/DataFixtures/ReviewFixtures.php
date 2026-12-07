@@ -37,19 +37,8 @@ class ReviewFixtures extends Fixture implements DependentFixtureInterface
             'review_for_alice'
         );
 
-        $reviewForClaire = $this->createReview(
-            $manager,
-            $bookingDone,
-            $alice,
-            $claire,
-            4,
-            'Passagère sympathique et ponctuelle.',
-            'review_for_claire'
-        );
-
         $this->applyRatings([
             $reviewForAlice,
-            $reviewForClaire,
         ]);
 
         $manager->flush();
