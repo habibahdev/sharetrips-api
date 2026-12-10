@@ -53,7 +53,7 @@ services:
     App\Processor\PaymentProcessor:
         bind:
             $processor: '@api_platform.doctrine.orm.state.persist_processor'
-            
+
     App\Processor\TripStopProcessor:
         bind:
             $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
