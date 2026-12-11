@@ -60,7 +60,13 @@ final readonly class MessageExtension implements QueryCollectionExtensionInterfa
         $queryBuilder
             ->innerJoin(sprintf('%s.conversation', $alias), $conversationAlias)
             ->andWhere(sprintf('%s.deletedAt IS NULL', $alias))
-            ->andWhere('current_user', $user);
+            ->andWhere(
+                sprintf(
+                    '(%1$s.passenger = :current_user or %1$s.driver = :current_user)',
+                    $conversationAlias
+                )
+            )
+            ->setParameter('current_user', $user);
     }
 
     /**

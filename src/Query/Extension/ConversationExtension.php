@@ -5,6 +5,7 @@ namespace App\Query\Extension;
 use ApiPlatform\Doctrine\Orm\Extension\QueryCollectionExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
+use App\Entity\Conversation;
 use App\Entity\User;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -40,6 +41,9 @@ final readonly class ConversationExtension implements QueryCollectionExtensionIn
         ?Operation $operation = null,
         array $context = []
     ): void {
+        if (Conversation::class !== $resourceClass) {
+            return;
+        }
         $user = $this->security->getUser();
         if (!$user instanceof User) {
             $queryBuilder->andWhere('1 = 0');
