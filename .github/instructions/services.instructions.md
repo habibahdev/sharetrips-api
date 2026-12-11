@@ -77,7 +77,7 @@ Avant de modifier un service :
 
 1. Identifier les Processors et les autres services qui l'appellent
 2. Vérifier les règles métier concernées
-3. Vérifier les effects de bord sur les notifications existantes
+3. Vérifier les effets de bord sur les notifications existantes
 4. Préserver la cohérence transactionnelle
 5. Adapter les tests PHPUnit et Behat concernés
 
