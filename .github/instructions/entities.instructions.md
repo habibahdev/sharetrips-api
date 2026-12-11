@@ -104,7 +104,7 @@ Un compte représente un utilisateur unique de ShareTrips. Un même utilisateur 
 - `UserPasswordHasher` transforme le mot de passe avant l'enregistrement.
 - Chaque utilisateur possède au minimum `ROLE_USER`.
 - Les rôles ne sont jamais modifiables directement par le client.
-- Le statut du copte est contrôlé par `UserChecker` lors de l'authentification.
+- Le statut du compte est contrôlé par `UserChecker` lors de l'authentification.
 - Le statut du compte peut être modifié uniquement par un administrateur.
 - Le téléphone est facultatif.
 - Les informations de vérification d'identité ne sont pas modifiables librement par le client.
