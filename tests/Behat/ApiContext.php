@@ -7,7 +7,6 @@ use Behat\Gherkin\Node\PyStringNode;
 use Behat\Gherkin\Node\TableNode;
 use Behat\Step\Then;
 use Behat\Step\When;
-use PHPUnit\Framework\Assert;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
@@ -26,7 +25,7 @@ final class ApiContext implements Context
     public function __construct()
     {
         $this->http = HttpClient::create([
-            'base_uri' => getenv('BASE_URL') ?: 'http://127.0.0.1:8001',
+            'base_uri' => getenv('BASE_URL') ?: 'http://127.0.0.1:8000',
             'max_redirects' => 0,
             'timeout' => 30
         ]);
@@ -65,8 +64,8 @@ final class ApiContext implements Context
     public function rememberValue(string $path, string $name): void
     {
         [$found, $value] = $this->resolve($path);
-        Assert::assertTrue($found, sprintf('Le champ « %s » est absent. Réponse : %s', $path, $this->body));
-        Assert::assertIsString($value, sprintf('Le champ « %s » n\'est pas une chaîne.', $path));
+        $this->assertTrue($found, sprintf('Le champ « %s » est absent. Réponse : %s', $path, $this->body));
+        $this->assertIsString($value, sprintf('Le champ « %s » n\'est pas une chaîne.', $path));
         $this->variables[$name] = $value;
     }
 
@@ -92,7 +91,7 @@ final class ApiContext implements Context
             $this->variables[$name] = (string) $member['@id'];
             return;
         }
-        Assert::fail(sprintf(
+        $this->fail(sprintf(
             'Aucun élément de la liste ne correspond à %s. Réponse : %s',
             json_encode($expected, \JSON_UNESCAPED_UNICODE),
             $this->body,
@@ -104,7 +103,7 @@ final class ApiContext implements Context
     public function rememberFirstMember(string $name): void
     {
         $members = $this->members();
-        Assert::assertNotEmpty($members, 'La liste est vide.');
+        $this->assertNotEmpty($members, 'La liste est vide.');
         $this->variables[$name] = (string) $members[0]['@id'];
     }
 
@@ -112,7 +111,7 @@ final class ApiContext implements Context
     #[Then('/^le code de réponse est (\d{3})$/')]
     public function assertStatusCode(string $expected): void
     {
-        Assert::assertSame(
+        $this->assertSame(
             (int) $expected,
             $this->statusCode,
             sprintf("Statut HTTP inattendu. Corps de la réponse :\n%s", $this->body),
@@ -124,9 +123,9 @@ final class ApiContext implements Context
     public function assertFieldEquals(string $path, string $expected): void
     {
         [$found, $value] = $this->resolve($path);
-        Assert::assertTrue($found, sprintf("Le champ « %s » est absent. Réponse :\n%s", $path, $this->body));
+        $this->assertTrue($found, sprintf("Le champ « %s » est absent. Réponse :\n%s", $path, $this->body));
 
-        Assert::assertSame(
+        $this->assertSame(
             $this->parseLiteral($expected),
             $this->normalize($value),
             sprintf('Valeur inattendue pour « %s ». Réponse : %s', $path, $this->body),
@@ -138,24 +137,24 @@ final class ApiContext implements Context
     public function assertFieldAbsent(string $path): void
     {
         [$found] = $this->resolve($path);
-        Assert::assertFalse($found, sprintf('Le champ « %s » ne devrait pas être présent. Réponse : %s', $path, $this->body));
+        $this->assertFalse($found, sprintf('Le champ « %s » ne devrait pas être présent. Réponse : %s', $path, $this->body));
     }
 
     /** Et la liste contient 3 éléments (compte total, hors pagination) */
     #[Then('/^la liste contient (\d+) éléments?$/')]
     public function assertListSize(string $expected): void
     {
-        Assert::assertIsArray($this->json, sprintf('La réponse n\'est pas une liste : %s', $this->body));
+        $this->assertIsArray($this->json, sprintf('La réponse n\'est pas une liste : %s', $this->body));
         $total = $this->json['totalItems'] ?? $this->json['hydra:totalItems'] ?? \count($this->members());
 
-        Assert::assertSame((int) $expected, (int) $total, sprintf('Taille de liste inattendue. Réponse : %s', $this->body));
+        $this->assertSame((int) $expected, (int) $total, sprintf('Taille de liste inattendue. Réponse : %s', $this->body));
     }
 
     /** Et le corps de la réponse contient "complet" (texte brut ; évitez les accents, le JSON peut les échapper) */
     #[Then('/^le corps de la réponse contient "([^"]+)"$/')]
     public function assertBodyContains(string $text): void
     {
-        Assert::assertStringContainsString($text, $this->body);
+        $this->assertStringContainsString($text, $this->body);
     }
 
     /**
@@ -174,7 +173,7 @@ final class ApiContext implements Context
         $data = $response->toArray();
         $total = $data['totalItems'] ?? $data['hydra:totalItems'] ?? \count($data['member'] ?? $data['hydra:member'] ?? $data);
 
-        Assert::assertSame(
+        $this->assertSame(
             (int) $expected,
             (int) $total,
             sprintf('Nombre de notifications « %s » inattendu pour %s.', $type, $email),
@@ -209,7 +208,7 @@ final class ApiContext implements Context
             'headers' => ['Accept' => 'application/json'],
             'json' => ['email' => $email, 'password' => self::PASSWORD],
         ]);
-        Assert::assertSame(200, $response->getStatusCode(), sprintf('Connexion impossible pour %s.', $email));
+        $this->assertSame(200, $response->getStatusCode(), sprintf('Connexion impossible pour %s.', $email));
 
         return $this->tokens[$email] = (string) $response->toArray()['token'];
     }
@@ -239,9 +238,9 @@ final class ApiContext implements Context
      */
     private function members(): array
     {
-        Assert::assertIsArray($this->json, sprintf('La réponse n\'est pas du JSON exploitable : %s', $this->body));
+        $this->assertIsArray($this->json, sprintf('La réponse n\'est pas du JSON exploitable : %s', $this->body));
         $members = $this->json['member'] ?? $this->json['hydra:member'] ?? $this->json;
-        Assert::assertIsArray($members);
+        $this->assertIsArray($members);
 
         return array_values($members);
     }
@@ -291,5 +290,67 @@ final class ApiContext implements Context
         }
 
         return $raw;
+    }
+
+    private function assertSame(mixed $expected, mixed $actual, string $message = ''): void
+    {
+        if ($expected !== $actual) {
+            throw new \RuntimeException(
+                $message ?: sprintf(
+                    'Valeurs différentes. Attendu : %s ; obtenu : %s',
+                    var_export($expected, true),
+                    var_export($actual, true),
+                ),
+            );
+        }
+    }
+
+    private function assertTrue(bool $condition, string $message = ''): void
+    {
+        if (!$condition) {
+            throw new \RuntimeException($message ?: 'La condition devait être vraie.');
+        }
+    }
+
+    private function assertFalse(bool $condition, string $message = ''): void
+    {
+        if ($condition) {
+            throw new \RuntimeException($message ?: 'La condition devait être fausse.');
+        }
+    }
+
+    private function assertIsString(mixed $value, string $message = ''): void
+    {
+        if (!\is_string($value)) {
+            throw new \RuntimeException($message ?: 'La valeur doit être une chaîne de caractères.');
+        }
+    }
+
+    private function assertIsArray(mixed $value, string $message = ''): void
+    {
+        if (!\is_array($value)) {
+            throw new \RuntimeException($message ?: 'La valeur doit être un tableau.');
+        }
+    }
+
+    private function assertNotEmpty(mixed $value, string $message = ''): void
+    {
+        if (empty($value)) {
+            throw new \RuntimeException($message ?: 'La valeur ne doit pas être vide.');
+        }
+    }
+
+    private function assertStringContainsString(string $needle, string $haystack, string $message = ''): void
+    {
+        if (!str_contains($haystack, $needle)) {
+            throw new \RuntimeException(
+                $message ?: sprintf('Le texte « %s » est absent.', $needle),
+            );
+        }
+    }
+
+    private function fail(string $message): never
+    {
+        throw new \RuntimeException($message);
     }
 }
