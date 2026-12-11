@@ -157,7 +157,7 @@ final readonly class NotificationService
                 NotificationType::PAYMENT_CONFIRMED,
                 'Paiement confirmé',
                 sprintf(
-                    'Le paiement de %s %s pour le trajet s% est confirmé',
+'Le paiement de %s %s pour le trajet %s est confirmé',
                     $payment->getAmount(),
                     $payment->getCurrency(),
                     $this->route($trip)
