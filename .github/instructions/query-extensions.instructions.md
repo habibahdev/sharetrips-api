@@ -27,7 +27,7 @@ Pour `TripExtension`, respecter les règles suivantes :
 - Un utilisateur non administrateur voit les trajets `published` et `full`.
 - Un conducteur voit également ses propres trajets, quel que soit leur statut.
 - Un utilisateur qui ne correspond pas à une entité `User` ne doit pas obtenir de résultats.
-- Le filtrage concerne les collections et ne doit pas être retenu automatiquement aux opérations de consultation individuelle.
+- Le filtrage concerne les collections et ne doit pas être étendu automatiquement aux opérations de consultation individuelle.
 
 ## Qualité des requêtes
 
