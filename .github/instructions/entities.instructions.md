@@ -80,7 +80,7 @@ Attention :
 - Le statut initial est `published`.
 - Les transitions de statut sont contrôlées par `TripProcessor`.
 - Les étapes intermédiaires sont ordonnées par leur position.
-- Les relations avec les réservations et les étapes doivent resteer cohérentes.
+- Les relations avec les réservations et les étapes doivent rester cohérentes.
 
 Attention :
 - Le nombre de places proposées doit être strictement positif.
