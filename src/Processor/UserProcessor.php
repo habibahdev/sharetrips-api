@@ -51,9 +51,11 @@ final readonly class UserProcessor implements ProcessorInterface
      */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): User
     {
-        if ($data->getPlainPassword()) {
-            $data->setPassword($this->hasher->hashPassword($data, $data->getPlainPassword()));
-            $data->eraseCredentials();
+        if ($data->getPlainPassword() !== null) {
+            $data->setPassword(
+                $this->hasher->hashPassword($data, $data->getPlainPassword())
+            );
+            $data->setPlainPassword(null);
         }
         return $this->processor->process($data, $operation, $uriVariables, $context);
     }
