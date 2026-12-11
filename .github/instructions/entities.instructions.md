@@ -149,7 +149,7 @@ Ne pas inventer de procédure de suppression ou d'anonymisation sans vérifier l
 - Identifier les risques de chargement excessif des relations.
 - Être attentif aux requêtes N+1.
 - Éviter de parcourir des collections potentiellement volumineuses sans justification.
-- Vérifier ke coût des méthodes calculées appelées lors de la sérialisation.
+- Vérifier le coût des méthodes calculées appelées lors de la sérialisation.
 - Ne pas proposer systématiquement de charger toutes les relations en mémoire.
 - Tenir compte des Query Extensions et des requêtes spécifiques déjà présentes dans le projet.
 
