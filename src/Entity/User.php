@@ -62,7 +62,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 180)]
     #[Assert\Email]
     #[Assert\NotBlank]
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read'])]
     private ?string $email = null;
 
     /**
@@ -136,7 +136,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private Collection $trips;
 
     #[ORM\Column(enumType: UserStatus::class)]
-    #[Groups(['user:read', 'user:write'])]
+    #[Groups(['user:read'])]
     private ?UserStatus $status = null;
 
     public function __construct()
