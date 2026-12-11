@@ -65,7 +65,7 @@ jobs:
       DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
       JWT_SECRET_KEY: jwt_key_secret
       JWT_PUBLIC_KEY: jwt_key_public
-      JWT_PASSPHRASE: jwt_paasphrase
+      JWT_PASSPHRASE: jwt_passphrase
 
     steps:
       - uses: actions/checkout@v4
@@ -78,6 +78,17 @@ jobs:
           done
       - name: Schema
         run: php bin/console doctrine:schema:create --env=test
+      - name: Start Symfony Server
+        run: |
+          php -S 127.0.0.1:8001 -t public public/index.php > /tmp/symfony-server.log 2>&1 &
+          echo $! > /tmp/symfony-server.pid
+      - name: Wait Symfony
+        run: |
+          curl --retry 10 \
+              --retry-connrefused \
+              --retry-delay 1 \
+              -sS -o /dev/null \
+              http://127.0.0.1:8001/api
       - name: Behat
         run: vendor/bin/behat
       - name: Journaux
@@ -85,5 +96,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: logs-behat
-          path: var/log/
+          path: |
+            var/log/
+            /tmp/symfony-server.log
           if-no-files-found: ignore
