@@ -58,7 +58,7 @@ Les règles de transition métier doivent rester centralisées dans les processe
 - Le passager et le trajet sont obligatoires en base de données.
 - Le nombre de places réservées doit être strictement positif.
 - Le prix par place est conservé au moment de la réservation.
-- Le prix total correspond au prix âr place multiplié par le nombre de places.
+- Le prix total correspond au prix par place multiplié par le nombre de places.
 - Le total doit être recalculé lorsque le nombre de places ou le prix par place change.
 - Utiliser une arithmétique décimale précise, sans calcul en nombres flottants.
 - Le statut initial est `confirmed`.
