@@ -46,7 +46,7 @@ Les propriétés calculées et les données déterminées par le serveur ne doiv
 - Utiliser les enums PHP extensions pour les statuts, types et méthodes prédéfinis.
 - Éviter les chaînes de caractères codées en dur lorsqu'un enum existe.
 - Préserver la cohérence entre les valeurs des enums et leur représentation en base de données.
-- Ne pas permettre à une entité de contourner les transitons de statut contrôlées par les State Processors.
+- Ne pas permettre à une entité de contourner les transitions de statut contrôlées par les State Processors.
 
 Les règles de transition métier doivent rester centralisées dans les processeurs concernés.
 
