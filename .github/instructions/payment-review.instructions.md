@@ -62,7 +62,7 @@ Les informations de confirmation doivent rester cohérentes :
 - `confirmedBy` identifie l'utilisateur ayant confirmé le paiement
 - `paidAt` représente la date du paiement effectif
 
-Ne pas attribuer automatiquement ces informations à un utilisateur on autorisé
+Ne pas attribuer automatiquement ces informations à un utilisateur non autorisé
 
 ### Paiement par carte
 
