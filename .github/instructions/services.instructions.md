@@ -38,7 +38,7 @@ Les services doivent rester cohérents avec les règles métier définies dans l
 
 ### Règles à respecter
 
-- Les notifications sont créées par les services métier, et non directement pat les clients API.
+- Les notifications sont créées par les services métier, et non directement par les clients API.
 - Ne pas créer de notification depuis une Entity
 - Ne pas exposer de méthode permettant au client de choisir librement le destinataire
 - Vérifier les conditions de notification avant de persister une nouvelle notification
