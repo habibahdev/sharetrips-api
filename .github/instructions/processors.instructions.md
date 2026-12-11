@@ -22,7 +22,7 @@ applyTo: "src/Processor/**/*.php"
 
 ## Réservations
 
-Respecter les règles metier suivantes :
+Respecter les règles métier suivantes :
 
 - Le passager est toujours l'utilisateur authentifié.
 - Le prix par place est copié depuis le trajet au moment de la réservation.
