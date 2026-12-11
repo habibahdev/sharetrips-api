@@ -128,7 +128,7 @@ Ne pas considérer les groupes de sérialisation comme un mécanisme d'autorisat
 
 #### Suppression du compte
 
-La suppression physique d'un utilisateur ne doit pas comprendre les relations métier existantes.
+La suppression physique d'un utilisateur ne doit pas compromettre les relations métier existantes.
 
 La suppression peut échouer lorsque l'utilisateur possède des véhicules, des trajets ou des réservations.
 
