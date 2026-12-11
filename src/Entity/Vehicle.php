@@ -2,8 +2,14 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
 use App\Entity\Enum\Type\VehicleType;
 use App\Entity\Trait\TimeTrait;
+use App\Processor\VehicleProcessor;
 use App\Repository\VehicleRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -43,6 +49,19 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: VehicleRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[UniqueEntity(fields: ['licensePlate'], message: 'Cette plaque est déjà enregistrée.')]
+#[ApiResource(
+    operations: [
+        new GetCollection(),
+        new Post(
+            security: "is_granted('IS_AUTHENTICATED_FULLY')",
+            processor: VehicleProcessor::class
+        ),
+        new Get(security: "is_granted('ROLE_ADMIN') or object.getOwner() == user"),
+        new Patch(security: "is_granted('ROLE_ADMIN') or object.getOwner() == user"),
+    ],
+    normalizationContext: ['groups' => ['vehicle:read']],
+    denormalizationContext: ['groups' => ['vehicle:write']]
+)]
 class Vehicle
 {
     use TimeTrait;
