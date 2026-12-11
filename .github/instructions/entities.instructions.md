@@ -26,7 +26,7 @@ Vérifier systématiquement :
 - La cohérence des contraintes `nullable`.
 - La pertinence des index en fonction des requêtes réellement effectuées.
 
-Pour les relations bidirectionnelles, vérifier que les méthodes add`, `remove` et `set` maintiennent correctement les relations.
+Pour les relations bidirectionnelles, vérifier que les méthodes `add`, `remove` et `set` maintiennent correctement les relations.
 
 Ne pas ajouter automatiquement des cascades ou des suppressions en cascade sans justification métier.
 
