@@ -32,7 +32,7 @@ Les services doivent rester cohérents avec les règles métier définies dans l
 
 - Construire et persister les notifications
 - Déterminer les destinataires à partir des informations métier nécessaires.
-- Produire des tires et messages compréhensibles par les utilisateurs.
+- Produire des titres et messages compréhensibles par les utilisateurs.
 - Associer, lorsque cela est pertinent, une notification à une Entity via `relatedEntityType` et `relatedEntityId`.
 - Éviter les notifications en double lorsque les règles métier le prévoient.
 
