@@ -69,7 +69,7 @@ Vérifier la couverture des cas suivants :
 
 - Utilisateur non authentifié.
 - Utilisateur sans les droits nécessaires.
-- Transitions de status autorisée ou interdite.
+- Transitions de statuts autorisées ou interdites.
 - Données client modifiées de manière non autorisée.
 - Limites de disponibilités et réservations simultanées.
 - Mise à jour sans changement de statut.
