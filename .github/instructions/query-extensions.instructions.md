@@ -2,7 +2,7 @@
 applyTo: "src/Query/Extension/**/*.php"
 ---
 
-# Instructions de revus - Doctrine Query Extensions
+# Instructions de revue - Doctrine Query Extensions
 
 ## Architecture
 
