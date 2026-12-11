@@ -50,7 +50,7 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: sharetrips_test
+          MYSQL_DATABASE: sharetrips_api_test
           MYSQL_USER: sharetrips_api
           MYSQL_PASSWORD: root
         ports:
