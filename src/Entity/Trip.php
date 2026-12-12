@@ -2,9 +2,17 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\PartialSearchFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Enum\Status\BookingStatus;
 use App\Entity\Enum\Status\TripStatus;
 use App\Entity\Trait\TimeTrait;
+use App\Processor\TripProcessor;
 use App\Repository\TripRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -47,6 +55,57 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: TripRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Index(columns: ['departure', 'destination', 'departure_at'])]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            parameters: [
+                'departure' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'departure',
+                    description: 'Recherche partielle par adresse de départ'
+                ),
+                'destination' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'destination',
+                    description: 'Recherche partielle par destination'
+                ),
+                'status' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'status',
+                    description: 'Filtrage par statut du trajet'
+                ),
+                'departureAt' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'departureAt',
+                    description: 'Filtrage par date de départ'
+                ),
+                'pricePerSeat' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'seatsOffered',
+                    description: 'Filtrage par nombre de places proposées'
+                ),
+                'orderPricePerSeat' => new QueryParameter(
+                    filter: new PartialSearchFilter(),
+                    property: 'pricePerSeat',
+                    description: 'Filtrage par prix par place'
+                ),
+            ]
+        ),
+        new Get(),
+        new Post(
+            denormalizationContext: ['groups' => ['trip:write', 'trip:create']],
+            validationContext: ['groups' => ['Default', 'trip:create']],
+            processor: TripProcessor::class
+        ),
+        new Patch(
+            denormalizationContext: ['groups' => ['trip:write']],
+            security: "is_granted('ROLE_ADMIN') or object.getDriver() == user",
+            processor: TripProcessor::class
+        ),
+    ],
+    normalizationContext: ['groups' => ['trip:read', 'user:public', 'vehicle:public']],
+    order: ['departureAt' => 'ASC'],
+)]
 class Trip
 {
     use TimeTrait;
