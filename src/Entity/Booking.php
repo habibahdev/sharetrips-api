@@ -2,8 +2,16 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Enum\Status\BookingStatus;
 use App\Entity\Trait\TimeTrait;
+use App\Processor\BookingProcessor;
 use App\Repository\BookingRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -45,6 +53,38 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Entity(repositoryClass: BookingRepository::class)]
 #[ORM\HasLifecycleCallbacks]
 #[ORM\Index(columns: ['trip_id', 'status'])]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            parameters: [
+                'status' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'status'
+                ),
+                'trip' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'trip'
+                )
+            ]
+        ),
+        new Get(security: "is_granted('ROLE_ADMIN')
+            or object.getPassenger() == user
+            or object.getTrip().getDriver() == user"),
+        new Post(
+            denormalizationContext: ['groups' => ['booking:create']],
+            processor: BookingProcessor::class
+        ),
+        new Patch(
+            denormalizationContext: ['groups' => ['booking:update']],
+            security: "is_granted('ROLE_ADMIN')
+                or object.getPassenger() == user
+                or object.getTrip().getDriver() == user",
+            processor: BookingProcessor::class
+        ),
+    ],
+    normalizationContext: ['groups' => ['booking:read', 'user:public', 'timestamp:read']],
+    order: ['createdAt' => 'DESC'],
+)]
 class Booking
 {
     use TimeTrait;
