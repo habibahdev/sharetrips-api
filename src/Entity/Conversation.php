@@ -2,6 +2,13 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
+use App\Processor\ConversationProcessor;
 use App\Repository\ConversationRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -39,6 +46,28 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: ConversationRepository::class)]
 #[ORM\UniqueConstraint(columns: ['trip_id', 'passenger_id'])]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            parameters: [
+                'trip' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'trip',
+                    description: 'Filtrer les conversations selon le trajet associé.'
+                ),
+            ]
+        ),
+        new Get(security: 'object.hasParticipant(user)'),
+        new Post(
+            security: "is_granted('ROLE_USER')",
+            processor: ConversationProcessor::class
+        ),
+    ],
+    normalizationContext: ['groups' => ['conversation:read', 'user:public']],
+    denormalizationContext: ['groups' => ['conversation:create']],
+    order: ['lastMessageAt' => 'DESC']
+)]
 class Conversation
 {
     #[ORM\Id]
