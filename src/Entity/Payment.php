@@ -74,7 +74,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             ]
         ),
         new Get(
-            security: "is_granted('ROLE_ADMIN') or object.getBooking().getPassenger() == user or object.getBooking().getTrip().getDriver() == user",
+            security: "is_granted('ROLE_ADMIN') or object.getBooking().getPassenger() == user
+            or object.getBooking().getTrip().getDriver() == user",
         ),
         new  Post(
             denormalizationContext: ['groups' => ['payment:create']],
