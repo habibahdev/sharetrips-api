@@ -2,6 +2,18 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\BooleanFilter;
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
+use App\Processor\MessageProcessor;
+use App\Processor\MessageSoftDeleteProcessor;
 use App\Repository\MessageRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -31,10 +43,55 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * Tri : du plus récent au plus ancien ; le client peut inverser l'ordre pour l'affichage.
  *
- * Index `(conversation_id, created_at)` ; charge efficacement les messagesd'une conversation
+ * Index `(conversation_id, created_at)` ; charge efficacement les messages d'une conversation
  */
 #[ORM\Entity(repositoryClass: MessageRepository::class)]
 #[ORM\Index(columns: ['conversation_id', 'created_at'])]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            parameters: [
+                'conversation' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'conversation',
+                    description: 'Filter les messages selon leur conversation.'
+                ),
+                'isRead' => new QueryParameter(
+                    filter: new BooleanFilter(),
+                    property: 'isRead',
+                    description: 'Filtrer les messages selon leur état de lecture'
+                ),
+            ]
+        ),
+        new GetCollection(
+            uriTemplate: '/conversations/{conversationId}/messages',
+            uriVariables: [
+                'conversationId' => new Link(
+                    toProperty: 'conversation',
+                    fromClass: Conversation::class,
+                ),
+            ],
+            security: "is_granted('ROLE_USER')",
+        ),
+        new Get(security: 'object.getConversation().hasParticipant(user)'),
+        new Post(
+            denormalizationContext: ['groups' => ['message:create']],
+            security: "is_granted('ROLE_USER')",
+            processor: MessageProcessor::class
+        ),
+        new Patch(
+            denormalizationContext: ['groups' => ['message:update']],
+            security: 'object.isRecipient(user)',
+        ),
+        new Delete(
+            security: 'object.getSender() == user',
+            processor: MessageSoftDeleteProcessor::class
+        ),
+    ],
+    normalizationContext: ['groups' => ['message:read', 'user:public']],
+    order: ['createdAt' => 'DESC']
+)]
 class Message
 {
     #[ORM\Id]
