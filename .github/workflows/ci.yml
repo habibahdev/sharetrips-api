@@ -105,8 +105,12 @@ jobs:
               cat /tmp/symfony-server.log
               exit 1
             }
+      - name: Check database used by Behat
+        run: |
+          php bin/console dbal:run-sql "SELECT DATABASE()" --env=test
+          php bin/console debug:config doctrine --env=test
       - name: Behat
-        run: vendor/bin/behat
+        run: APP_ENV=test vendor/bin/behat
       - name: Journaux
         if: failure()
         uses: actions/upload-artifact@v4
