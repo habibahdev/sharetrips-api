@@ -2,9 +2,17 @@
 
 namespace App\Entity;
 
+use ApiPlatform\Doctrine\Orm\Filter\ExactFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use ApiPlatform\Metadata\QueryParameter;
 use App\Entity\Enum\Method\PaymentMethod;
 use App\Entity\Enum\Status\PaymentStatus;
 use App\Entity\Trait\TimeTrait;
+use App\Processor\PaymentProcessor;
 use App\Repository\PaymentRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -43,6 +51,46 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: PaymentRepository::class)]
 #[ORM\HasLifecycleCallbacks]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            security: "is_granted('ROLE_USER')",
+            parameters: [
+                'booking' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'booking',
+                    description: 'Filtrer les paiements selon leur réservation.'
+                ),
+                'status' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'status',
+                    description: 'Filtrer les paiements selon le statut.'
+                ),
+                'method' => new QueryParameter(
+                    filter: new ExactFilter(),
+                    property: 'method',
+                    description: 'Filtrer les paiements selon le mode de paiement.'
+                ),
+            ]
+        ),
+        new Get(
+            security: "is_granted('ROLE_ADMIN') or object.getBooking().getPassenger() == user
+            or object.getBooking().getTrip().getDriver() == user",
+        ),
+        new  Post(
+            denormalizationContext: ['groups' => ['payment:create']],
+            security: "is_granted('ROLE_USER')",
+            processor: PaymentProcessor::class
+        ),
+        new Patch(
+            denormalizationContext: ['groups' => ['payment:update']],
+            security: "is_granted('ROLE_ADMIN') or object.getBooking().getTrip().getDriver() == user",
+            processor: PaymentProcessor::class
+        ),
+    ],
+    normalizationContext: ['groups' => ['payment:read', 'user:public', 'timestamp:read']],
+    order: ['createdAt' => 'DESC'],
+)]
 class Payment
 {
     use TimeTrait;
