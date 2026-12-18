@@ -62,7 +62,7 @@ jobs:
           --health-retries=20
     env:
       APP_ENV: test
-      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api_test?serverVersion=8.4.0&charset=utf8mb4"
       JWT_SECRET_KEY: jwt_key_secret
       JWT_PUBLIC_KEY: jwt_key_public
       JWT_PASSPHRASE: jwt_passphrase
@@ -76,6 +76,11 @@ jobs:
             mysqladmin ping -h127.0.0.1 -uroot -proot --silent && break
             sleep 2
           done
+      - name: Debug database configuration
+        run: |
+          echo "APP_ENV=$APP_ENV"
+          php bin/console debug:container --env-vars | grep DATABASE_URL
+          php bin/console debug:config doctrine --env=test
       - name: Schema
         run: php bin/console doctrine:schema:create --env=test
       - name: Start Symfony Server
