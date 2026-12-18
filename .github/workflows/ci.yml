@@ -89,11 +89,22 @@ jobs:
           echo $! > /tmp/symfony-server.pid
       - name: Wait Symfony
         run: |
+          sleep 2
+          if ! kill -0 "$(cat /tmp/symfony-server.pid)" 2>/dev/null; then
+            echo "Le serveur Symfony s'est arrêté."
+            cat /tmp/symfony-server.log
+            exit 1
+          fi
+
           curl --retry 10 \
-              --retry-connrefused \
-              --retry-delay 1 \
-              -sS -o /dev/null \
-              http://127.0.0.1:8000/api
+            --retry-connrefused \
+            --retry-delay 1 \
+            -sS -o /dev/null \
+            http://127.0.0.1:8000/api || {
+              echo "Erreur de connexion au serveur Symfony"
+              cat /tmp/symfony-server.log
+              exit 1
+            }
       - name: Behat
         run: vendor/bin/behat
       - name: Journaux
