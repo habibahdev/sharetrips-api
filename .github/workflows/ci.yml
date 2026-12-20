@@ -56,7 +56,11 @@ jobs:
           --health-retries=10
 
     env:
+      APP_ENV: test
       DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      JWT_SECRET_KEY: jwt_key_secret
+      JWT_PUBLIC_KEY: jwt_key_public
+      JWT_PASSPHRASE: jwt_passphrase
 
     steps:
       - uses: actions/checkout@v4
@@ -159,7 +163,11 @@ jobs:
           --health-retries=10
 
     env:
+      APP_ENV: test
       DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      JWT_SECRET_KEY: jwt_key_secret
+      JWT_PUBLIC_KEY: jwt_key_public
+      JWT_PASSPHRASE: jwt_passphrase
 
     steps:
       - uses: actions/checkout@v4
