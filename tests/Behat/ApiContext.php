@@ -84,7 +84,9 @@ final class ApiContext implements Context
 
         foreach ($this->members() as $member) {
             foreach ($expected as $field => $value) {
-                if ($this->normalize($member[$field] ?? null) !== $value) {
+                [$found, $actual] = $this->resolveMemberField($member, $field);
+
+                if (!$found || $this->normalize($actual) !== $value) {
                     continue 2;
                 }
             }
@@ -352,5 +354,27 @@ final class ApiContext implements Context
     private function fail(string $message): never
     {
         throw new \RuntimeException($message);
+    }
+
+    /**
+     * Résout un chemin dans un élément de collection.
+     *
+     * Exemple : trip.@id
+     *
+     * @return array{bool, mixed}
+     */
+    private function resolveMemberField(array $member, string $path): array
+    {
+        $value = $member;
+
+        foreach (explode('.', $path) as $segment) {
+            if (!is_array($value) || !array_key_exists($segment, $value)) {
+                return [false, null];
+            }
+
+            $value = $value[$segment];
+        }
+
+        return [true, $value];
     }
 }

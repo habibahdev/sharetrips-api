@@ -13,7 +13,7 @@
         Quand "alice@apiplatform.test" se connecte avec le mot de passe "incorrect"
         Alors le code de réponse est 401
 
-    Scénario: un compte bannie ne peut pas se connecter
+    Scénario: un compte banni ne peut pas se connecter
         Quand "banned@apiplatform.test" se connecte avec le mot de passe "password"
         Alors le code de réponse est 401
 

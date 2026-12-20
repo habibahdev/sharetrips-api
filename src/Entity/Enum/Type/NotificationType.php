@@ -17,6 +17,9 @@ enum NotificationType: string
     /** `payment_confirmed` : au passager et au conducteur, sauf à la personne qui vient de confirmer */
     case PAYMENT_CONFIRMED = 'payment_confirmed';
 
+    /** `payment_confirmed` : au passager et au conducteur, sauf à la personne qui vient de confirmer */
+    case PAYMENT_PENDING = 'payment_pending';
+
     /** `trip_updated` : aux passagers confirmés quand le trajet ou ses arrêts changent */
     case TRIP_UPDATED = 'trip_updated';
 
@@ -36,6 +39,7 @@ enum NotificationType: string
             self::BOOKING_CONFIRMED => 'Réservation confirmée',
             self::BOOKING_CANCELLED => 'Réservation annulée',
             self::PAYMENT_CONFIRMED => 'Paiement confirmé',
+            self::PAYMENT_PENDING => 'Paiement en attente',
             self::TRIP_UPDATED => 'Trajet modifié',
             self::TRIP_CANCELLED => 'Trajet annulé',
             self::NEW_MESSAGE => 'Nouveau message',

@@ -20,30 +20,76 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-php-app
-      - name: Lint Yaml
-        run: php bin/console lint:yaml ./config --parse-tags
-      - name: Lint Container
-        run: php bin/console lint:container
-      - name: PHPCS
-        run: vendor/bin/phpcs
+      - name: Lints (composer, YAML, conteneur, mapping)
+        run: composer lint
+      - name: Style code (PSR 12)
+        run: composer cs
       - name: PHPStan
-        run: vendor/bin/phpstan analyse
+        run: composer stan
 
-  unit-test:
-    name: Unit Tests
+  unit-tests:
+    name: Tests unitaires
     runs-on: ubuntu-latest
     needs: quality
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-php-app
-      - name: PHPUnit - unit
-        run: vendor/bin/phpunit
-#
+      - name: Tests unitaires
+        run: composer test:unit
+
+  functional-tests:
+    name: Tests fonctionnels
+    runs-on: ubuntu-latest
+    needs: unit-tests
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sharetrips_api_test
+          MYSQL_USER: sharetrips_api
+          MYSQL_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      JWT_SECRET_KEY: jwt_key_secret
+      JWT_PUBLIC_KEY: jwt_key_public
+      JWT_PASSPHRASE: jwt_passphrase
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-php-app
+      - name: Préparation base de test
+        run: composer test:db
+
+      - name: Migrations
+        run: php bin/console doctrine:schema:validate --env=test
+
+      - name: Tests fonctionnels
+        run: vendor/bin/phpunit --testsuite Functional
+
+      - name: Conserver les journaux en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-tests-fonctionnels
+          path: var/log/
+          if-no-files-found: ignore
+
 #  behat:
 #    name: Acceptance Test
 #    runs-on: ubuntu-latest
 #    timeout-minutes: 25
-#    needs: unit-test
+#    needs: unit-tests
 #
 #    services:
 #      mysql:
@@ -56,47 +102,89 @@ jobs:
 #        ports:
 #          - 3306:3306
 #        options: >-
-#          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+#          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
 #          --health-interval=5s
 #          --health-timeout=5s
 #          --health-retries=20
+#
 #    env:
 #      APP_ENV: test
 #      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
-#      JWT_SECRET_KEY: jwt_key_secret
-#      JWT_PUBLIC_KEY: jwt_key_public
-#      JWT_PASSPHRASE: jwt_passphrase
 #
 #    steps:
 #      - uses: actions/checkout@v4
 #      - uses: ./.github/actions/setup-php-app
-#      - name: Wait MySQL
-#        run: |
-#          for i in {1..30}; do
-#            mysqladmin ping -h127.0.0.1 -uroot -proot --silent && break
-#            sleep 2
-#          done
-#      - name: Schema
-#        run: php bin/console doctrine:schema:create --env=test
-#      - name: Start Symfony Server
-#        run: |
-#          php -S 127.0.0.1:8000 -t public public/index.php > /tmp/symfony-server.log 2>&1 &
-#          echo $! > /tmp/symfony-server.pid
-#      - name: Wait Symfony
-#        run: |
-#          curl --retry 10 \
-#              --retry-connrefused \
-#              --retry-delay 1 \
-#              -sS -o /dev/null \
-#              http://127.0.0.1:8000/api
-#      - name: Behat
-#        run: vendor/bin/behat
+#
+#      - name: Scénarios Behat
+#        run: composer test:behat
+#
 #      - name: Journaux
 #        if: failure()
 #        uses: actions/upload-artifact@v4
 #        with:
 #          name: logs-behat
-#          path: |
-#            var/log/
-#            /tmp/symfony-server.log
+#          path: var/log/
 #          if-no-files-found: ignore
+
+  coverage:
+    name: Couverture de code
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sharetrips_api_test
+          MYSQL_USER: sharetrips_api
+          MYSQL_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      JWT_SECRET_KEY: jwt_key_secret
+      JWT_PUBLIC_KEY: jwt_key_public
+      JWT_PASSPHRASE: jwt_passphrase
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-php-app
+        with:
+          coverage: pcov
+
+      - name: Préparer la base de test
+        run: composer test:db
+
+      - name: Tests unitaires et fonctionnels avec couverture
+        run: >-
+          vendor/bin/phpunit
+          --coverage-html var/coverage/html
+          --coverage-clover var/coverage/clover.xml
+          --coverage-text=var/coverage/summary.txt
+
+      - name: Résumé de la couverture
+        run: |
+          if [ -f var/coverage/summary.txt ]; then
+            { echo '### Couverture de code'; echo '```'; head -n 15 var/coverage/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Vérifier le seuil minimal
+        run: php tools/coverage-check.php var/coverage/clover.xml 70
+
+      - name: Publier le rapport HTML
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-couverture
+          path: var/coverage/html
+          retention-days: 14
+          if-no-files-found: ignore

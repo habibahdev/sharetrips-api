@@ -84,7 +84,9 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Patch(
             denormalizationContext: ['groups' => ['payment:update']],
-            security: "is_granted('ROLE_ADMIN') or object.getBooking().getTrip().getDriver() == user",
+            security: "is_granted('ROLE_ADMIN')
+        or object.getBooking().getPassenger() == user
+        or object.getBooking().getTrip().getDriver() == user",
             processor: PaymentProcessor::class
         ),
     ],

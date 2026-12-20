@@ -7,5 +7,7 @@ parameters:
     excludePaths:
         - src/Kernel.php
         - tests/bootstrap.php
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
     paths:
         - src/

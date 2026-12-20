@@ -114,6 +114,7 @@ class Notification
     private ?\DateTimeImmutable $createdAt = null;
 
     #[ORM\Column(enumType: NotificationType::class)]
+    #[Groups(['notification:read'])]
     private ?NotificationType $type = null;
 
     public function __construct()
@@ -163,6 +164,11 @@ class Notification
     }
 
     public function isRead(): ?bool
+    {
+        return $this->isRead;
+    }
+
+    public function getIsRead(): ?bool
     {
         return $this->isRead;
     }

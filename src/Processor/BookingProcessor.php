@@ -227,6 +227,12 @@ final readonly class BookingProcessor implements ProcessorInterface
             return false;
         }
 
+        $after = $booking->getStatus();
+
+        if (!$after instanceof BookingStatus) {
+            throw new \LogicException('Le statut demandé est invalide.');
+        }
+
         throw new UnprocessableEntityHttpException(
             sprintf('Changement de statut impossible : %s → %s.', $before->value, $after->value)
         );
