@@ -47,17 +47,20 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sharetrips_api_test
+          MYSQL_USER: sharetrips_api
+          MYSQL_PASSWORD: root
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
 
     env:
       APP_ENV: test
-      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api_test?serverVersion=8.4.0&charset=utf8mb4"
       JWT_SECRET_KEY: jwt_key_secret
       JWT_PUBLIC_KEY: jwt_key_public
       JWT_PASSPHRASE: jwt_passphrase
@@ -105,7 +108,7 @@ jobs:
           --health-retries=20
     env:
       APP_ENV: test
-      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api_test?serverVersion=8.4.0&charset=utf8mb4"
       JWT_SECRET_KEY: jwt_key_secret
       JWT_PUBLIC_KEY: jwt_key_public
       JWT_PASSPHRASE: jwt_passphrase
@@ -154,17 +157,20 @@ jobs:
         image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sharetrips_api_test
+          MYSQL_USER: sharetrips_api
+          MYSQL_PASSWORD: root
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
 
     env:
       APP_ENV: test
-      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api_test?serverVersion=8.4.0&charset=utf8mb4"
       JWT_SECRET_KEY: jwt_key_secret
       JWT_PUBLIC_KEY: jwt_key_public
       JWT_PASSPHRASE: jwt_passphrase
