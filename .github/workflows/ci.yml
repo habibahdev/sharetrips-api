@@ -141,7 +141,7 @@ jobs:
               -sS -o /dev/null \
               http://127.0.0.1:8000/api
       - name: Behat
-        run: vendor/bin/behat
+        run: composer test:behat
       - name: Journaux
         if: failure()
         uses: actions/upload-artifact@v4
