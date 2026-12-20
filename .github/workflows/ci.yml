@@ -102,54 +102,28 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
+
     env:
       APP_ENV: test
       DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
-      JWT_SECRET_KEY: jwt_key_secret
-      JWT_PUBLIC_KEY: jwt_key_public
-      JWT_PASSPHRASE: jwt_passphrase
 
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup-php-app
-      - name: Wait MySQL
-        run: |
-          for i in {1..30}; do
-            mysqladmin ping -h127.0.0.1 -uroot -proot --silent && break
-            sleep 2
-          done
-      - name: Schema
-        run: php bin/console doctrine:schema:create --env=test
-      - name: Vérifier Doctrine
-        run: php bin/console debug:config doctrine --env=test
-      - name: Start Symfony Server
-        env:
-          APP_ENV: test
-          DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
-        run: |
-          php -S 127.0.0.1:8000 -t public public/index.php > /tmp/symfony-server.log 2>&1 &
-          echo $! > /tmp/symfony-server.pid
-      - name: Wait Symfony
-        run: |
-          curl --retry 10 \
-              --retry-connrefused \
-              --retry-delay 1 \
-              -sS -o /dev/null \
-              http://127.0.0.1:8000/api
-      - name: Behat
+
+      - name: Scénarios Behat
         run: composer test:behat
+
       - name: Journaux
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: logs-behat
-          path: |
-            var/log/
-            /tmp/symfony-server.log
+          path: var/log/
           if-no-files-found: ignore
 
   coverage:
