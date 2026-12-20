@@ -63,7 +63,7 @@
             | destination | Le Havre |
         Et "claire@apiplatform.test" envoie une requête GET sur "/api/bookings"
         Et je mémorise comme "réservation" l'élément de la liste qui correspond à :
-            | trip | {havre} |
+            | trip.@id | {havre} |
         Et "claire@apiplatform.test" envoie une requête PATCH sur "{reservation}" avec le corps :
         """
         {"status": "cancelled"}

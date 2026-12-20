@@ -5,6 +5,7 @@
 /.env.local.php
 /.env.*.local
 .env
+/config/jwt/test/
 AGENTS.md
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/

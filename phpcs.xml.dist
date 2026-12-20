@@ -13,5 +13,17 @@
     <file>src/</file>
 
     <exclude-pattern>config/reference\.php$</exclude-pattern>
+    <exclude-pattern>tests/bootstrap.php</exclude-pattern>
+    <exclude-pattern>tests/object-manager.php</exclude-pattern>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="160"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+
+        <exclude-pattern>src/DataFixtures/*</exclude-pattern>
+    </rule>
+
 
 </ruleset>

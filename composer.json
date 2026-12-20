@@ -9,15 +9,15 @@
         "php": ">=8.4",
         "ext-ctype": "*",
         "ext-iconv": "*",
-        "api-platform/doctrine-orm": "^5.0",
-        "api-platform/symfony": "^5.0",
+        "api-platform/doctrine-orm": "^5.1.0",
+        "api-platform/symfony": "^5.1.0",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.8",
         "lexik/jwt-authentication-bundle": "^3.2",
         "nelmio/cors-bundle": "^2.6",
         "phpdocumentor/reflection-docblock": "^6.0",
-        "phpstan/phpdoc-parser": "^2.6",
+        "phpstan/phpdoc-parser": "^2.6.1",
         "symfony/asset": "8.1.*",
         "symfony/console": "8.1.*",
         "symfony/dotenv": "8.1.*",
@@ -32,7 +32,8 @@
         "symfony/serializer": "8.1.*",
         "symfony/twig-bundle": "8.1.*",
         "symfony/validator": "8.1.*",
-        "symfony/yaml": "8.1.*"
+        "symfony/yaml": "8.1.*",
+        "ext-simplexml": "*"
     },
     "config": {
         "allow-plugins": {
@@ -75,7 +76,46 @@
         ],
         "post-update-cmd": [
             "@auto-scripts"
-        ]
+        ],
+        "test:db": [
+            "@php bin/console lexik:jwt:generate-keypair --env=test --skip-if-exists",
+            "@php bin/console doctrine:database:create --env=test --if-not-exists",
+            "@php bin/console doctrine:migrations:migrate --env=test --no-interaction",
+            "@php bin/console doctrine:fixtures:load --env=test --no-interaction"
+        ],
+        "test:unit": "phpunit --testsuite Unit",
+        "test:functional": [
+            "@test:db",
+            "phpunit --testsuite Functional"
+        ],
+        "lint:composer": "@composer validate --strict --no-check-publish",
+        "lint:yaml": "@php bin/console lint:yaml config --parse-tags",
+        "lint:container": "@php bin/console lint:container",
+        "lint:schema": "@php bin/console doctrine:schema:validate --skip-sync",
+        "lint": [
+            "@lint:composer",
+            "@lint:yaml",
+            "@lint:container",
+            "@lint:schema"
+        ],
+        "cs": "phpcs",
+        "cs:fix": "phpcbf",
+        "stan": [
+            "@php bin/console cache:warmup --env=dev",
+            "phpstan analyse --memory-limit=1G"
+        ],
+        "quality": [
+            "@lint",
+            "@cs",
+            "@stan"
+        ],
+        "audit": "@composer audit",
+        "test:coverage": [
+            "@putenv XDEBUG_MODE=coverage",
+            "@test:db",
+            "phpunit --coverage-html var/coverage/html --coverage-clover var/coverage/clover.xml --coverage-text"
+        ],
+        "coverage:check": "@php tools/coverage-check.php var/coverage/clover.xml 70"
     },
     "conflict": {
         "symfony/symfony": "*"
@@ -87,12 +127,15 @@
         }
     },
     "require-dev": {
+        "api-platform/test": "^5.1",
         "behat/behat": "^4.1",
+        "dama/doctrine-test-bundle": "^8.8",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
-        "phpstan/phpstan": "^2.3",
-        "phpstan/phpstan-doctrine": "^2.1",
-        "phpunit/phpunit": "^13.4",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1.9",
+        "phpunit/phpunit": "^13.5.4",
         "squizlabs/php_codesniffer": "^4.0",
+        "symfony/browser-kit": "8.1.*",
         "symfony/http-client": "8.1.*",
         "symfony/maker-bundle": "^1.68"
     }

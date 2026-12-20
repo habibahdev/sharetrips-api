@@ -185,6 +185,11 @@ class Vehicle
         return $this;
     }
 
+    public function getIsActive(): ?bool
+    {
+        return $this->isActive;
+    }
+
     public function isActive(): ?bool
     {
         return $this->isActive;

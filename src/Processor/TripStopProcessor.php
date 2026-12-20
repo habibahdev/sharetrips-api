@@ -108,11 +108,11 @@ final readonly class TripStopProcessor implements ProcessorInterface
                 );
             }
 
-            $data->setTrip($trip);
+            $trip->addTripStop($data);
             // Sans position fournie, l'arrêt est ajouté après le dernier.
             if (null === $data->getPosition()) {
                 $max = (int) $this->entityManager->createQuery(
-                    'select coalesce(mxa(s.position), 0) from ' . TripStop::class . ' s where s.trip = :trip'
+                    'select coalesce(max(s.position), 0) from ' . TripStop::class . ' s where s.trip = :trip'
                 )
                     ->setParameter('trip', $trip)
                     ->getSingleScalarResult();

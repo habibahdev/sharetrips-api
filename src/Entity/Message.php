@@ -171,6 +171,11 @@ class Message
         return $this->isRead;
     }
 
+    public function getIsRead(): ?bool
+    {
+        return $this->isRead;
+    }
+
     /**
      * Setter utilisé par la désérialisation d'un `PATCH {"isRead":true}`
      * - true sur un message non lu : le marque comme lu (`readAt` est alors renseigné)
@@ -179,7 +184,7 @@ class Message
      */
     public function setIsRead(bool $isRead): static
     {
-        if ($isRead && !$this->isRead()) {
+        if ($isRead && !$this->getIsRead()) {
             $this->markAsRead();
         }
 

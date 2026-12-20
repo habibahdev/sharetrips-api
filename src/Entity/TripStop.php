@@ -6,6 +6,14 @@ use App\Repository\TripStopRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Delete;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Link;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use App\Processor\TripStopProcessor;
 
 /**
  * Arrêt intermédiaire d'un trajet, ordonné par sa position.
@@ -35,6 +43,68 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - `stop:read` / `stop:write` : quand on s'adresse directement à l'arrêt via `/api/trips/{id}/stops`
  */
 #[ORM\Entity(repositoryClass: TripStopRepository::class)]
+#[ApiResource(
+    operations: [
+        new GetCollection(
+            uriTemplate: '/trips/{tripId}/stops',
+            uriVariables: [
+                'tripId' => new Link(
+                    toProperty: 'trip',
+                    fromClass: Trip::class
+                ),
+            ],
+            order: ['position' => 'ASC', 'id' => 'ASC'],
+            normalizationContext: ['groups' => ['stop:read']],
+        ),
+        new Get(
+            uriTemplate: '/trips/{tripId}/stops/{id}',
+            uriVariables: [
+                'tripId' => new Link(
+                    toProperty: 'trip',
+                    fromClass: Trip::class
+                ),
+                'id' => new Link(fromClass: TripStop::class),
+            ],
+            normalizationContext: ['groups' => ['stop:read']],
+        ),
+        new Post(
+            uriTemplate: '/trips/{tripId}/stops',
+            uriVariables: [
+                'tripId' => new Link(fromClass: Trip::class),
+            ],
+            normalizationContext: ['groups' => ['stop:read']],
+            denormalizationContext: ['groups' => ['stop:write']],
+            read: false,
+            processor: TripStopProcessor::class,
+        ),
+        new Patch(
+            uriTemplate: '/trips/{tripId}/stops/{id}',
+            uriVariables: [
+                'tripId' => new Link(
+                    toProperty: 'trip',
+                    fromClass: Trip::class
+                ),
+                'id' => new Link(fromClass: TripStop::class),
+            ],
+            normalizationContext: ['groups' => ['stop:read']],
+            denormalizationContext: ['groups' => ['stop:write']],
+            security: "is_granted('ROLE_ADMIN') or object.getTrip().getDriver() == user",
+            processor: TripStopProcessor::class,
+        ),
+        new Delete(
+            uriTemplate: '/trips/{tripId}/stops/{id}',
+            uriVariables: [
+                'tripId' => new Link(
+                    toProperty: 'trip',
+                    fromClass: Trip::class
+                ),
+                'id' => new Link(fromClass: TripStop::class),
+            ],
+            security: "is_granted('ROLE_ADMIN') or object.getTrip().getDriver() == user",
+            processor: TripStopProcessor::class,
+        ),
+    ],
+)]
 class TripStop
 {
     #[ORM\Id]

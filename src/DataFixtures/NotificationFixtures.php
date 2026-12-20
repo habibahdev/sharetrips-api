@@ -117,7 +117,7 @@ class NotificationFixtures extends Fixture implements DependentFixtureInterface
         $this->createNotification(
             $manager,
             $alice,
-            NotificationType::PAYMENT_CONFIRMED,
+            NotificationType::PAYMENT_PENDING,
             'Paiement en attente',
             'Un paiement en espèces est en attente de votre confirmation.',
             'payment',

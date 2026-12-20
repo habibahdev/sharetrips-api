@@ -20,6 +20,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Serializer\Attribute\SerializedName;
+use ApiPlatform\Doctrine\Orm\Filter\RangeFilter;
 
 /**
  * Trajet de covoiturage publié par un conducteur : un départ, une destination, des arrêts éventuels, un prix par place,
@@ -80,9 +82,9 @@ use Symfony\Component\Validator\Constraints as Assert;
                     description: 'Filtrage par date de départ'
                 ),
                 'pricePerSeat' => new QueryParameter(
-                    filter: new PartialSearchFilter(),
-                    property: 'seatsOffered',
-                    description: 'Filtrage par nombre de places proposées'
+                    filter: new RangeFilter(),
+                    property: 'pricePerSeat',
+                    description: 'Filtrage par prix par place'
                 ),
                 'orderPricePerSeat' => new QueryParameter(
                     filter: new PartialSearchFilter(),
@@ -167,7 +169,7 @@ class Trip
     private ?Vehicle $vehicle = null;
 
     #[ORM\Column(enumType: TripStatus::class)]
-    #[Groups(['trip:read'])]
+    #[Groups(['trip:read', 'trip:write'])]
     private ?TripStatus $status = null;
 
     /**
@@ -182,6 +184,7 @@ class Trip
     #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
     #[Assert\Valid]
     #[Groups(['trip:read', 'trip:write'])]
+    #[SerializedName('stops')]
     private Collection $tripStops;
 
     public function __construct()
