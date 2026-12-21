@@ -88,10 +88,6 @@
             "@test:db",
             "phpunit --testsuite Functional"
         ],
-        "test:behat": [
-            "@test:db",
-            "bash tools/behat.sh"
-        ],
         "lint:composer": "@composer validate --strict --no-check-publish",
         "lint:yaml": "@php bin/console lint:yaml config --parse-tags",
         "lint:container": "@php bin/console lint:container",
@@ -132,7 +128,6 @@
     },
     "require-dev": {
         "api-platform/test": "^5.1",
-        "behat/behat": "^4.1",
         "dama/doctrine-test-bundle": "^8.8",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "phpstan/phpstan": "^2.4",
