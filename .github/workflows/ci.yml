@@ -85,46 +85,46 @@ jobs:
           path: var/log/
           if-no-files-found: ignore
 
-#  behat:
-#    name: Acceptance Test
-#    runs-on: ubuntu-latest
-#    timeout-minutes: 25
-#    needs: unit-tests
-#
-#    services:
-#      mysql:
-#        image: mysql:8.4
-#        env:
-#          MYSQL_ROOT_PASSWORD: root
-#          MYSQL_DATABASE: sharetrips_api_test
-#          MYSQL_USER: sharetrips_api
-#          MYSQL_PASSWORD: root
-#        ports:
-#          - 3306:3306
-#        options: >-
-#          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
-#          --health-interval=5s
-#          --health-timeout=5s
-#          --health-retries=20
-#
-#    env:
-#      APP_ENV: test
-#      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
-#
-#    steps:
-#      - uses: actions/checkout@v4
-#      - uses: ./.github/actions/setup-php-app
-#
-#      - name: Scénarios Behat
-#        run: composer test:behat
-#
-#      - name: Journaux
-#        if: failure()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: logs-behat
-#          path: var/log/
-#          if-no-files-found: ignore
+  behat:
+    name: Acceptance Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: unit-tests
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sharetrips_api_test
+          MYSQL_USER: sharetrips_api
+          MYSQL_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      APP_ENV: test
+      DATABASE_URL: "mysql://sharetrips_api:root@127.0.0.1:3306/sharetrips_api?serverVersion=8.4.0&charset=utf8mb4"
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-php-app
+
+      - name: Scénarios Behat
+        run: composer test:behat
+
+      - name: Journaux
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-behat
+          path: var/log/
+          if-no-files-found: ignore
 
   coverage:
     name: Couverture de code
