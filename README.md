@@ -1,0 +1,2 @@
+# ShareTrips API
+
